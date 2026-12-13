@@ -4,28 +4,12 @@ import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, ExternalLink, ImageIcon, Lock, Search, Users, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { EmptyState, Spinner, UserAvatar } from "@/components/common/bits";
+import { EmptyState, Spinner } from "@/components/common/bits";
 import { FriendCardItem } from "@/components/friends/friend-card";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { get } from "@/lib/api";
 import type { FriendCard, Photo, Profile } from "@/lib/types";
 import { useAuth } from "@/providers/auth-provider";
-
-/** "Rafi, Nadia and 3 other mutual friends" with an avatar stack, under the bio. */
-export function MutualFriendsLine({ p, onOpen }: { p: Profile; onOpen: () => void }) {
-  const { mutualCount: n, mutualPreview: pv } = p.friends;
-  if (!n) return null;
-  const names = pv.slice(0, 2).map((x) => x.displayName.split(" ")[0]);
-  const text = n === 1 ? names[0] : `including ${names.join(" and ")}`;
-  return (
-    <button type="button" onClick={onOpen} className="mt-3 flex items-center gap-2 text-left text-sm text-muted-foreground hover:text-foreground">
-      <span className="flex -space-x-2">
-        {pv.slice(0, 5).map((m) => <UserAvatar key={m.id} src={m.avatarUrl} name={m.displayName} className="size-7 ring-2 ring-card" />)}
-      </span>
-      <span><b className="font-semibold text-foreground">{n} mutual friend{n > 1 ? "s" : ""}</b> · {text}</span>
-    </button>
-  );
-}
 
 export function FriendsTab({ p }: { p: Profile }) {
   const { user: me } = useAuth();

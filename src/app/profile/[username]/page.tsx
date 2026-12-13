@@ -15,7 +15,7 @@ import { PostList } from "@/components/post/feed";
 import { PostComposer } from "@/components/post/post-composer";
 import { AvatarUploadDialog, CoverUploadDialog } from "@/components/profile/avatar-upload-dialog";
 import { FriendButton } from "@/components/friends/friend-button";
-import { FriendsTab, MutualFriendsLine, PhotosTab } from "@/components/profile/profile-tabs";
+import { FriendsTab, PhotosTab } from "@/components/profile/profile-tabs";
 import { ReelsTab } from "@/components/profile/reels-tab";
 import { ProfileSidebar } from "@/components/profile/profile-sidebar";
 import { FollowButton, FollowListDialog } from "@/components/profile/follow";
@@ -301,7 +301,6 @@ function ProfileInner() {
                   )}
                 </>
               )}
-              {user && !isMe && !restricted && <MutualFriendsLine p={user} onOpen={() => setTab("friends")} />}
             </div>
 
             {/* Actions */}
