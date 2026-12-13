@@ -211,16 +211,7 @@ function PostLinkCard({
 
   return (
     <Shell href={path} mine={mine} flush={flush}>
-      {src.postType === "avatar_update" && first ? (
-        <div className="grid aspect-[1.91/1] place-items-center bg-gradient-to-br from-identity/25 via-identity/10 to-transparent">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={first.url}
-            alt=""
-            className="size-24 rounded-full border-4 border-card object-cover shadow-lg"
-          />
-        </div>
-      ) : first ? (
+      {first ? (
         <div className="relative aspect-[1.91/1] overflow-hidden bg-black">
           {first.type === "video" ? (
             <>

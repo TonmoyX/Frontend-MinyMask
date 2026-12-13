@@ -10,17 +10,9 @@ import { MediaGrid } from "./media-grid";
 /** The original post shown inside a share (Facebook-style bordered card). */
 export function SharedPostPreview({ post, link = false }: { post: Post; link?: boolean }) {
   const anon = post.visibility === "anonymous" || !post.author;
-  const media = (
-    <>
-      {post.postType === "avatar_update" && post.media[0] ? (
-        <div className="flex justify-center bg-gradient-to-b from-identity/10 to-transparent py-5">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={post.media[0].url} alt="" className="size-44 rounded-full border-4 border-card object-cover shadow-lg" />
-        </div>
-      ) : (
-        post.media.length > 0 && <div className="[&>*]:mt-0 [&>*]:rounded-none [&>*]:border-0">{/* edge-to-edge */}<MediaGrid media={post.media} /></div>
-      )}
-    </>
+  // edge-to-edge
+  const media = post.media.length > 0 && (
+    <div className="[&>*]:mt-0 [&>*]:rounded-none [&>*]:border-0"><MediaGrid media={post.media} wide={post.postType === "avatar_update"} /></div>
   );
   const text = (
     <>

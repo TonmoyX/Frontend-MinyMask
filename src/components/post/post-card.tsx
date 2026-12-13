@@ -390,14 +390,11 @@ export function PostCard({ post, linkToDetail, variant }: { post: Post; linkToDe
           ) : (
             <p className="text-[15px] leading-relaxed break-words whitespace-pre-wrap">{post.content}</p>
           ))}
-        {post.postType === "avatar_update" && post.media[0] ? (
-          <Link href={`/post/${post.id}`} className="-mx-4 mt-3 flex justify-center bg-gradient-to-b from-identity/15 via-identity/5 to-transparent py-8">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={post.media[0].url} alt={`${post.author?.displayName ?? "User"}'s new profile picture`} className="size-56 rounded-full border-4 border-card object-cover shadow-xl sm:size-64" />
-          </Link>
-        ) : (
-          // Edge to edge: no side padding, like Facebook
-          post.media.length > 0 && <div className="-mx-4 mt-3"><MediaGrid media={post.media} bleed /></div>
+        {/* Edge to edge: no side padding, like Facebook */}
+        {post.media.length > 0 && (
+          <div className="-mx-4 mt-3">
+            <MediaGrid media={post.media} bleed wide={post.postType === "avatar_update"} alt={post.postType === "avatar_update" ? `${post.author?.displayName ?? "User"}'s new profile picture` : undefined} />
+          </div>
         )}
         {post.locked && post.access && post.access !== "public" && post.author && (
           <LockedPostPanel

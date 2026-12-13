@@ -7,7 +7,14 @@ import { cn } from "@/lib/utils";
 import type { Media } from "@/lib/types";
 
 /** An image on a soft backdrop made from a blurred copy of itself, so narrow/tall photos still fill the frame nicely. */
-function FramedImage({ src, single, onOpen }: { src: string; single: boolean; onOpen: () => void }) {
+function FramedImage({ src, alt = "", single, wide = false, onOpen }: { src: string; alt?: string; single: boolean; wide?: boolean; onOpen: () => void }) {
+  if (wide)
+    return (
+      <button type="button" onClick={onOpen} className="block w-full overflow-hidden bg-zinc-100 dark:bg-zinc-900">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} alt={alt} loading="lazy" className="max-h-[800px] min-h-[220px] w-full object-cover" />
+      </button>
+    );
   return (
     <button type="button" onClick={onOpen} className="relative block size-full overflow-hidden bg-zinc-100 dark:bg-zinc-900">
       {single && (
@@ -32,8 +39,9 @@ function FramedImage({ src, single, onOpen }: { src: string; single: boolean; on
  * Post media.
  *  bleed → full card width with no rounded corners/border (feed & post page)
  *  default → inset, rounded (embedded previews)
+ *  wide → a single photo always fills the width, no blurred sides (new profile pictures)
  */
-export function MediaGrid({ media, bleed = false }: { media: Media[]; bleed?: boolean }) {
+export function MediaGrid({ media, bleed = false, wide = false, alt }: { media: Media[]; bleed?: boolean; wide?: boolean; alt?: string }) {
   const [open, setOpen] = useState<Media | null>(null);
   if (!media.length) return null;
   const n = media.length;
@@ -49,7 +57,7 @@ export function MediaGrid({ media, bleed = false }: { media: Media[]; bleed?: bo
             {m.type === "video" ? (
               <VideoPlayer src={m.url} sd={m.sd} poster={m.poster} fill={n > 1} className={cn("bg-gradient-to-br from-zinc-900 via-zinc-800 to-zinc-900", n > 1 && "size-full")} />
             ) : (
-              <FramedImage src={m.md ?? m.url} single={n === 1} onOpen={() => setOpen(m)} />
+              <FramedImage src={m.md ?? m.url} alt={alt} single={n === 1} wide={wide && n === 1} onOpen={() => setOpen(m)} />
             )}
             {i === 3 && n > 4 && (
               <button type="button" onClick={() => setOpen(m)} className="absolute inset-0 grid place-items-center bg-black/55 text-3xl font-bold text-white">

@@ -26,7 +26,7 @@ function Result() {
 /** Checkout started in the Android app: hand the buyer straight back to it (the app confirms the payment itself). */
 function BackToApp({ paymentId, outcome }: { paymentId: string; outcome: string | null }) {
   const id = /^[0-9a-f-]{36}$/i.test(paymentId) ? paymentId : "";
-  const link = `dualsphere://checkout?payment=${id}&outcome=${encodeURIComponent(outcome ?? "")}`;
+  const link = `minymask://checkout?payment=${id}&outcome=${encodeURIComponent(outcome ?? "")}`;
   useEffect(() => { window.location.href = link; }, [link]);
   return (
     <div className="mx-auto grid min-h-[60vh] max-w-md place-items-center px-4 py-12 text-center">
