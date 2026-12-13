@@ -82,7 +82,7 @@ function CreateCommunityDialog({ open, onOpenChange }: { open: boolean; onOpenCh
           <div className="space-y-1.5">
             <Label htmlFor="cc-slug">Link</Label>
             <div className="flex items-center rounded-lg border focus-within:ring-3 focus-within:ring-ring/50">
-              <span className="pl-3 text-sm text-muted-foreground">dualsphere/c/</span>
+              <span className="pl-3 text-sm text-muted-foreground">minymask/c/</span>
               <input
                 id="cc-slug"
                 value={slug}

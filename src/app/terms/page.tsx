@@ -3,7 +3,7 @@ import { DocPage } from "@/components/common/doc-page";
 
 export const metadata: Metadata = {
   title: "Terms & Community Rules",
-  description: "The rules for using DualSphere — as yourself or anonymously.",
+  description: "The rules for using MinyMask — as yourself or anonymously.",
   alternates: { canonical: "/terms" },
 };
 
@@ -11,7 +11,7 @@ export default function TermsPage() {
   return (
     <DocPage title="Terms & Community Rules" updated="November 2026" intro="Anonymity is a privilege, not a shield. These rules apply to everything you share, with or without your name.">
       <section>
-        <h2>Who can use DualSphere</h2>
+        <h2>Who can use MinyMask</h2>
         <ul>
           <li>You must be at least 13 years old.</li>
           <li>One person, one account. Keep your password safe and turn on two-factor authentication.</li>
@@ -33,7 +33,7 @@ export default function TermsPage() {
       </section>
       <section>
         <h2>Your content</h2>
-        <p>You own what you post. By posting, you allow DualSphere to store and display it to the audience you chose. You can delete your content at any time.</p>
+        <p>You own what you post. By posting, you allow MinyMask to store and display it to the audience you chose. You can delete your content at any time.</p>
       </section>
     </DocPage>
   );

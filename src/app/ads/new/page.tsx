@@ -134,7 +134,7 @@ function NewCampaign() {
         <div className="space-y-5">
           {step === 0 && (
             <>
-              <Section title="Campaign objective" hint="What do you want people to do? This sets how DualSphere delivers and charges for your ads.">
+              <Section title="Campaign objective" hint="What do you want people to do? This sets how MinyMask delivers and charges for your ads.">
                 <div className="grid gap-2 sm:grid-cols-2">
                   {OBJECTIVES.map((o) => (
                     <button key={o.v} type="button" onClick={() => pickObjective(o.v)} className={cn("flex items-start gap-3 rounded-xl border-2 p-3 text-left", c.objective === o.v ? "border-primary bg-primary/5" : "border-transparent bg-muted/50 hover:bg-muted")}>
@@ -242,7 +242,7 @@ function NewCampaign() {
                 ))}
                 {creatives.length < 5 && <Button size="sm" variant="ghost" onClick={() => { setCreatives((cr) => [...cr, blank()]); setActive(creatives.length); }}><Plus /> Add variation (A/B test)</Button>}
               </div>
-              <Section title={`Ad ${String.fromCharCode(65 + active)}`} hint="DualSphere automatically shows more of the variation that gets more clicks.">
+              <Section title={`Ad ${String.fromCharCode(65 + active)}`} hint="MinyMask automatically shows more of the variation that gets more clicks.">
                 <div className="space-y-1"><Label>Primary text</Label><Textarea value={cur.body} maxLength={600} placeholder="Tell people what your ad is about" className="min-h-24" onChange={(e) => setCr(active, { body: e.target.value })} /></div>
                 <div className="space-y-1">
                   <Label>Photo or video</Label>

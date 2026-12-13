@@ -219,7 +219,7 @@ export function AiChatScreen({ chatId: initialId }: { chatId: string | null }) {
           ) : (
             <Composer key={draft.n} initialText={draft.text} status={status.data} busy={busy} onSend={send} onStop={() => stop.current?.abort()} />
           )}
-          <p className="mt-2 text-center text-[11px] text-muted-foreground">DualSphere AI can make mistakes. Check important info.</p>
+          <p className="mt-2 text-center text-[11px] text-muted-foreground">MinyMask AI can make mistakes. Check important info.</p>
         </div>
       </div>
     </>
@@ -350,7 +350,7 @@ function MaintenanceNotice() {
         <Wrench className="size-4" />
       </span>
       <div className="min-w-0">
-        <p className="text-sm font-semibold">DualSphere AI is under maintenance</p>
+        <p className="text-sm font-semibold">MinyMask AI is under maintenance</p>
         <p className="mt-0.5 text-sm text-muted-foreground">We&apos;re making a few improvements. Your chats are safe — please check back in a little while.</p>
       </div>
     </div>
@@ -422,8 +422,8 @@ function Composer({ initialText = "", status, busy, onSend, onStop }: {
         onPaste={(e) => { if (e.clipboardData.files.length) { e.preventDefault(); addFiles(e.clipboardData.files); } }}
         onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit(); } }}
         rows={1}
-        placeholder="Message DualSphere AI"
-        aria-label="Message DualSphere AI"
+        placeholder="Message MinyMask AI"
+        aria-label="Message MinyMask AI"
         className="max-h-52 min-h-[28px] w-full resize-none bg-transparent px-2 py-1.5 text-[15px] outline-none field-sizing-content"
       />
       <div className="flex items-center gap-1">

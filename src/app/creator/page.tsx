@@ -114,7 +114,7 @@ export default function CreatorStudioPage() {
             <li className="flex gap-2"><Check className="size-4 text-primary" /> Paid and members-only posts</li>
             <li className="flex gap-2"><ShieldCheck className="size-4 text-primary" /> Payouts by bank transfer (US dollars) after an identity check</li>
           </ul>
-          <p className="mb-4 text-xs text-muted-foreground">Only posts with your name can earn — anonymous posts are never paid or tipped. DualSphere keeps a small platform fee; earnings unlock after a short refund window.</p>
+          <p className="mb-4 text-xs text-muted-foreground">Only posts with your name can earn — anonymous posts are never paid or tipped. MinyMask keeps a small platform fee; earnings unlock after a short refund window.</p>
           <div className="flex flex-wrap gap-2">
             <Input value={tagline} onChange={(e) => setTagline(e.target.value)} maxLength={140} placeholder="One line about what you make (optional)" className="max-w-md" />
             <Button onClick={() => become.mutate()} disabled={become.isPending}>{become.isPending && <Spinner />} Turn on creator tools</Button>

@@ -3,7 +3,7 @@ import { getSiteSettings } from "@/lib/seo";
 
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
   const s = await getSiteSettings();
-  const name = s?.site.name ?? "DualSphere";
+  const name = s?.site.name ?? "MinyMask";
   return {
     name: `${name} — ${s?.site.tagline ?? "Be yourself. Or be no one."}`,
     short_name: name,
@@ -12,7 +12,7 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     display: "standalone",
     background_color: "#f0f2f5",
     theme_color: "#6c63ff",
-    icons: [{ src: "/icon", sizes: "512x512", type: "image/png" }],
+    icons: [{ src: "/icon.png", sizes: "512x512", type: "image/png" }],
     categories: ["social", "communication"],
   };
 }

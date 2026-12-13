@@ -25,7 +25,7 @@ export function ReportProblemDialog({ open, onOpenChange }: { open: boolean; onO
   const m = useMutation({
     mutationFn: () => post("/feedback", { category, message, pageUrl: window.location.pathname }),
     onSuccess: () => {
-      toast.success("Thanks! Your report was sent to the DualSphere team.");
+      toast.success("Thanks! Your report was sent to the MinyMask team.");
       setMessage("");
       onOpenChange(false);
     },

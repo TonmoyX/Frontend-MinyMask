@@ -15,7 +15,7 @@ export interface Business {
 }
 export type PageBadge = "none" | "verified" | "official" | "partner" | "trusted";
 
-/** Badge set by DualSphere staff on a business page. */
+/** Badge set by MinyMask staff on a business page. */
 export function PageBadgeIcon({ badge, withLabel = false, className }: { badge?: PageBadge | null; withLabel?: boolean; className?: string }) {
   if (!badge || badge === "none") return null;
   const meta = {

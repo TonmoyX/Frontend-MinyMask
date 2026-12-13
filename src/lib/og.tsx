@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
 // Shared building blocks for the generated 1200×630 link-preview images (next/og / Satori).
 export const OG_SIZE = { width: 1200, height: 630 };
 
@@ -57,14 +60,14 @@ export function OgVerified({ size }: { size: number }) {
 export const drawable = (url?: string | null, mime?: string) =>
   !!url && (mime ? /^image\/(png|jpe?g|gif)$/.test(mime) : /\.(png|jpe?g|gif)(\?|$)/i.test(url));
 
+// Read once per server start and inlined, so drawing a preview never needs a request to ourselves
+const LOGO = `data:image/png;base64,${readFileSync(join(process.cwd(), "public/logo.png")).toString("base64")}`;
+
 export function OgLogo({ name, dark = true }: { name: string; dark?: boolean }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-      <div style={{ width: 60, height: 46, position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <div style={{ position: "absolute", width: 60, height: 15, borderRadius: 999, border: "3.5px solid #f97316", transform: "rotate(-12deg)", boxShadow: "0 0 6px 1px rgba(253,186,116,0.7)" }} />
-        <div style={{ position: "absolute", width: 26, height: 26, borderRadius: 999, background: "#000", border: "1.5px solid #fff3d6", boxShadow: "0 0 8px 2px rgba(253,186,116,0.85)" }} />
-        <div style={{ position: "absolute", width: 60, height: 15, borderRadius: 999, border: "3.5px solid #fb923c", borderTopColor: "rgba(0,0,0,0)", transform: "rotate(-12deg)" }} />
-      </div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={LOGO} width={56} height={56} alt="" />
       <div style={{ fontSize: 30, fontWeight: 800, color: dark ? "white" : "#0a0a0f" }}>{name}</div>
     </div>
   );

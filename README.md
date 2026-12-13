@@ -1,6 +1,6 @@
-# DualSphere — Web App
+# MinyMask — Web App
 
-The user-facing web app for **DualSphere**, a social network where you can post either **with your identity** or **anonymously**, and switch between the two at any time.
+The user-facing web app for **MinyMask**, a social network where you can post either **with your identity** or **anonymously**, and switch between the two at any time.
 
 This repo is one of three:
 
@@ -72,7 +72,7 @@ The web app talks to the backend API, so the backend must be running for anythin
 
 ### Requirements
 - Node.js 20+
-- The **DualSphere backend** running
+- The **MinyMask backend** running
 
 ### Environment variables
 

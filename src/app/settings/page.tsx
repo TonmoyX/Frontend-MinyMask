@@ -435,7 +435,7 @@ function PrivacyTab({ user }: { user: SelfUser }) {
       <Section title="Who can see your friends list?" desc="People who can't see your full list will still see the friends you have in common.">
         <div role="radiogroup" className="grid gap-2 sm:grid-cols-3">
           {([
-            ["public", "Everyone", "Anyone on DualSphere"],
+            ["public", "Everyone", "Anyone on MinyMask"],
             ["friends", "Friends", "Only your friends"],
             ["only_me", "Only me", "Others see mutual friends only"],
           ] as const).map(([v, label, hint]) => (
@@ -456,7 +456,7 @@ function PrivacyTab({ user }: { user: SelfUser }) {
       <Section title="Who can see who you follow?" desc="People who can't see it will see 0 following on your profile. You always see your own.">
         <div role="radiogroup" className="grid gap-2 sm:grid-cols-3">
           {([
-            ["public", "Everyone", "Anyone on DualSphere"],
+            ["public", "Everyone", "Anyone on MinyMask"],
             ["friends", "Friends", "Only your friends"],
             ["only_me", "Only me", "Others see 0 following"],
           ] as const).map(([v, label, hint]) => {
@@ -579,7 +579,7 @@ function SettingsInner() {
         <TabsContent value="chats"><ChatsTab user={user} /></TabsContent>
         <TabsContent value="sessions"><SessionsTab /></TabsContent>
         <TabsContent value="appearance">
-          <Section title="Theme" desc="Choose how DualSphere looks on this device.">
+          <Section title="Theme" desc="Choose how MinyMask looks on this device.">
             <ThemePicker />
           </Section>
         </TabsContent>

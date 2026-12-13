@@ -30,7 +30,7 @@ function SearchInner() {
         <Input autoFocus value={text} onChange={(e) => setText(e.target.value)} placeholder="Search people and posts…" className="h-11 pl-9" />
       </form>
 
-      {!q && <EmptyState icon={<Search className="size-8" />} title="Search DualSphere">Find people by name or username, and posts by keyword.</EmptyState>}
+      {!q && <EmptyState icon={<Search className="size-8" />} title="Search MinyMask">Find people by name or username, and posts by keyword.</EmptyState>}
 
       {q && (
         <>

@@ -32,7 +32,7 @@ export default function BusinessPage() {
           {b.website && <Button variant="secondary" size="sm" asChild><a href={b.website} target="_blank" rel="noopener noreferrer nofollow"><ExternalLink /> Website</a></Button>}
           {b.role && b.role !== "analyst" && <Button size="sm" asChild><Link href={`/ads?b=${b.id}`}><Megaphone /> Ads Manager</Link></Button>}
         </div>
-        <p className="mt-6 text-xs text-muted-foreground">Ads from this business are labelled “Sponsored”. Only business pages approved by DualSphere can run ads.</p>
+        <p className="mt-6 text-xs text-muted-foreground">Ads from this business are labelled “Sponsored”. Only business pages approved by MinyMask can run ads.</p>
       </div>
     </div>
   );

@@ -37,7 +37,7 @@ export function ReportDialog({
         { reason, details: details || undefined },
       ),
     onSuccess: () => {
-      toast.success("Report sent. Thanks for keeping DualSphere safe.");
+      toast.success("Report sent. Thanks for keeping MinyMask safe.");
       onOpenChange(false);
       setDetails("");
     },

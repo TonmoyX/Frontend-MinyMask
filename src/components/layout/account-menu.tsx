@@ -141,7 +141,7 @@ export function AccountMenuPanels({ onDone, onReport }: { onDone?: () => void; o
                     </Link>
                   </div>
 
-                  {ai?.enabled && <Row icon={<Bot />} label="DualSphere AI" hint="Chat, write, translate" href="/ai" onClick={close} />}
+                  {ai?.enabled && <Row icon={<Bot />} label="MinyMask AI" hint="Chat, write, translate" href="/ai" onClick={close} />}
                   <Row icon={<Bookmark />} label="Saved" hint="Posts you've saved" href="/saved" onClick={close} />
                   <Row icon={<Sparkles />} label="Creator studio" hint="Memberships, tips, paid posts" href="/creator" onClick={close} />
                   <Row icon={<Wallet />} label="Wallet" hint="Earnings, payouts, ad balance" href="/wallet" onClick={close} />

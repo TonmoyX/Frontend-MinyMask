@@ -24,7 +24,7 @@ export const viewport: Viewport = {
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSiteSettings();
-  const name = s?.site.name ?? "DualSphere";
+  const name = s?.site.name ?? "MinyMask";
   const tagline = s?.site.tagline ?? "Be yourself. Or be no one.";
   const description = s?.site.description ?? "A dual-mode social platform: post with your identity, or speak freely and anonymously — with zero-leakage privacy.";
   return {

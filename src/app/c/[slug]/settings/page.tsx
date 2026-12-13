@@ -365,7 +365,7 @@ function LogSection({ slug }: { slug: string }) {
     queryFn: () => get<{ entries: { id: number; action: string; reason: string | null; createdAt: string; actor: string | null; target: string | null }[] }>(`/communities/${slug}/modlog`),
   });
   return (
-    <Card title="Mod log" desc="Everything the owner and moderators did. DualSphere staff can see this too.">
+    <Card title="Mod log" desc="Everything the owner and moderators did. MinyMask staff can see this too.">
       {isLoading && <Spinner className="size-5" />}
       {data?.entries.length === 0 && <p className="text-sm text-muted-foreground">Nothing yet.</p>}
       <ul className="divide-y text-sm">
@@ -508,7 +508,7 @@ function DangerSection({ c, onChanged }: { c: Community; onChanged: () => void }
           </ul>
         )}
       </Card>
-      <Card title="Delete community" desc="Hides the community and all its posts from everyone. DualSphere staff can restore it if you contact support.">
+      <Card title="Delete community" desc="Hides the community and all its posts from everyone. MinyMask staff can restore it if you contact support.">
         <Button variant="destructive" onClick={() => setDeleteOpen(true)}><Trash2 /> Delete community</Button>
       </Card>
 

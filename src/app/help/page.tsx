@@ -3,7 +3,7 @@ import { DocPage } from "@/components/common/doc-page";
 
 export const metadata: Metadata = {
   title: "Help Center",
-  description: "Answers to common questions about DualSphere: anonymous posts, friends, messages, calls, stories and privacy.",
+  description: "Answers to common questions about MinyMask: anonymous posts, friends, messages, calls, stories and privacy.",
   alternates: { canonical: "/help" },
 };
 

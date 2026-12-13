@@ -4,12 +4,12 @@ import { getSiteSettings } from "@/lib/seo";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "DualSphere — Be yourself. Or be no one.";
+export const alt = "MinyMask — Be yourself. Or be no one.";
 
 /** Default link-preview image (used wherever a page has no image of its own). */
 export default async function OgImage() {
   const s = await getSiteSettings();
-  const name = s?.site.name ?? "DualSphere";
+  const name = s?.site.name ?? "MinyMask";
   const tagline = s?.site.tagline ?? "Be yourself. Or be no one.";
   return new ImageResponse(
     (

@@ -68,7 +68,7 @@ function AdMenu({ ad, onHidden }: { ad: Ad; onHidden: (msg: string) => void }) {
     try {
       await post("/ads/report", { token: ad.token, reason, ...(details.trim() ? { details: details.trim() } : {}) });
       setReportOpen(false);
-      onHidden("Thanks — DualSphere will review this ad. It's hidden for you.");
+      onHidden("Thanks — MinyMask will review this ad. It's hidden for you.");
     } catch (e) { toast.error(errorMessage(e)); } finally { setBusy(false); }
   };
 
@@ -106,7 +106,7 @@ function AdMenu({ ad, onHidden }: { ad: Ad; onHidden: (msg: string) => void }) {
 
       <Dialog open={reportOpen} onOpenChange={(o) => !busy && setReportOpen(o)}>
         <DialogContent className="sm:max-w-md">
-          <DialogHeader><DialogTitle>Report ad</DialogTitle><DialogDescription>DualSphere reviews reported ads. The advertiser won&apos;t know who reported it.</DialogDescription></DialogHeader>
+          <DialogHeader><DialogTitle>Report ad</DialogTitle><DialogDescription>MinyMask reviews reported ads. The advertiser won&apos;t know who reported it.</DialogDescription></DialogHeader>
           <div className="grid gap-1.5">
             {REPORT_REASONS.map((r) => (
               <button key={r.v} type="button" onClick={() => setReason(r.v)} className={cn("rounded-lg border-2 px-3 py-2 text-left text-sm", reason === r.v ? "border-primary bg-primary/5" : "border-transparent bg-muted/50")}>{r.label}</button>

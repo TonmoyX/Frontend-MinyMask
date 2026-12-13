@@ -3,13 +3,13 @@ import { DocPage } from "@/components/common/doc-page";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "How DualSphere protects your identity, what we store, and the controls you have — including how anonymous posting works.",
+  description: "How MinyMask protects your identity, what we store, and the controls you have — including how anonymous posting works.",
   alternates: { canonical: "/privacy" },
 };
 
 export default function PrivacyPage() {
   return (
-    <DocPage title="Privacy Policy" updated="November 2026" intro="DualSphere is built so you can speak as yourself — or as no one. This page explains exactly what that means.">
+    <DocPage title="Privacy Policy" updated="November 2026" intro="MinyMask is built so you can speak as yourself — or as no one. This page explains exactly what that means.">
       <section id="anonymity">
         <h2>How anonymous posting works</h2>
         <ul>
@@ -22,7 +22,7 @@ export default function PrivacyPage() {
       </section>
       <section id="admin-access">
         <h2>Administrator access</h2>
-        <p>To keep people safe and meet legal obligations, DualSphere administrators can investigate an account. During an investigation an administrator can:</p>
+        <p>To keep people safe and meet legal obligations, MinyMask administrators can investigate an account. During an investigation an administrator can:</p>
         <ul>
           <li>See who wrote any anonymous post, including <b>every anonymous post written by the account under investigation</b>.</li>
           <li>Read that account&apos;s <b>direct messages and group chats</b>, including messages deleted or edited in the last 90 days.</li>

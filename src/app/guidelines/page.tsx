@@ -3,7 +3,7 @@ import { DocPage } from "@/components/common/doc-page";
 
 export const metadata: Metadata = {
   title: "Community Guidelines",
-  description: "How to be part of DualSphere: be kind, no harassment, spam or illegal content — and how anonymous posting keeps you private.",
+  description: "How to be part of MinyMask: be kind, no harassment, spam or illegal content — and how anonymous posting keeps you private.",
   alternates: { canonical: "/guidelines" },
 };
 
@@ -12,7 +12,7 @@ export default function GuidelinesPage() {
     <DocPage
       title="Community Guidelines"
       updated="November 2026"
-      intro="DualSphere lets you speak as yourself or as no one. These rules keep it a place worth talking in."
+      intro="MinyMask lets you speak as yourself or as no one. These rules keep it a place worth talking in."
     >
       <section>
         <h2>The basics</h2>

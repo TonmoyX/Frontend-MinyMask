@@ -3,7 +3,7 @@ import { DocPage } from "@/components/common/doc-page";
 
 export const metadata: Metadata = {
   title: "Cookies Policy",
-  description: "DualSphere uses only essential cookies to keep you signed in securely. No advertising or tracking cookies.",
+  description: "MinyMask uses only essential cookies to keep you signed in securely. No advertising or tracking cookies.",
   alternates: { canonical: "/cookies" },
 };
 

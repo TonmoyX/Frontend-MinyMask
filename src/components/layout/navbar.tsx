@@ -117,7 +117,7 @@ export function Navbar() {
             }}
           >
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search DualSphere" className="h-10 rounded-full bg-muted pl-9" aria-label="Search" />
+            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search MinyMask" className="h-10 rounded-full bg-muted pl-9" aria-label="Search" />
           </form>
           <Link href="/search" className="hidden size-11 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-accent sm:grid lg:hidden" aria-label="Search">
             <Search className="size-6" />
@@ -213,12 +213,12 @@ export function MobileTabBar() {
   );
 }
 
-/** "AI" in a glossy gradient circle, left of Messages — opens the DualSphere AI assistant. */
+/** "AI" in a glossy gradient circle, left of Messages — opens the MinyMask AI assistant. */
 function AiButton({ active }: { active: boolean }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Link href="/ai" aria-label="DualSphere AI" aria-current={active ? "page" : undefined} className="group grid size-11 shrink-0 place-items-center rounded-full">
+        <Link href="/ai" aria-label="MinyMask AI" aria-current={active ? "page" : undefined} className="group grid size-11 shrink-0 place-items-center rounded-full">
           <span
             className={cn(
               "relative grid size-9 place-items-center overflow-hidden rounded-full bg-[conic-gradient(from_200deg,#6366f1,#a855f7,#ec4899,#f59e0b,#6366f1)] text-[14px] font-black tracking-wide text-white",
@@ -232,7 +232,7 @@ function AiButton({ active }: { active: boolean }) {
           </span>
         </Link>
       </TooltipTrigger>
-      <TooltipContent>DualSphere AI</TooltipContent>
+      <TooltipContent>MinyMask AI</TooltipContent>
     </Tooltip>
   );
 }

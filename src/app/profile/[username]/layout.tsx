@@ -16,8 +16,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = u.bio
     ? snippet(u.bio)
     : u.restricted
-      ? `${u.displayName} is on DualSphere. Their profile is locked.`
-      : `See posts, photos and friends from ${u.displayName} on DualSphere.`;
+      ? `${u.displayName} is on MinyMask. Their profile is locked.`
+      : `See posts, photos and friends from ${u.displayName} on MinyMask.`;
   const url = `/profile/${u.username}`;
   return {
     title,

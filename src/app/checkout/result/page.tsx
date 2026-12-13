@@ -33,8 +33,8 @@ function BackToApp({ paymentId, outcome }: { paymentId: string; outcome: string 
       <div className="w-full rounded-2xl border bg-card p-8">
         {outcome === "canceled" ? <XCircle className="mx-auto mb-3 size-12 text-muted-foreground" /> : <CheckCircle2 className="mx-auto mb-3 size-12 text-emerald-500" />}
         <h1 className="text-xl font-bold">{outcome === "canceled" ? "Payment cancelled" : "Payment finished"}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Go back to the DualSphere app to see the result.</p>
-        <Button asChild className="mt-6 w-full"><a href={link}>Open the DualSphere app</a></Button>
+        <p className="mt-1 text-sm text-muted-foreground">Go back to the MinyMask app to see the result.</p>
+        <Button asChild className="mt-6 w-full"><a href={link}>Open the MinyMask app</a></Button>
       </div>
     </div>
   );

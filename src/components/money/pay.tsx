@@ -94,7 +94,7 @@ export function CheckoutChoice({ c }: { c: ReturnType<typeof useCheckout> }) {
       {c.provider === "sslcommerz" && (
         <div className="space-y-1">
           <Input value={c.phone} onChange={(e) => c.setPhone(e.target.value)} inputMode="tel" autoComplete="tel" placeholder="Phone number (required by SSLCommerz)" aria-label="Phone number" />
-          <p className="text-xs text-muted-foreground">Sent to SSLCommerz for this payment only. DualSphere doesn&apos;t store it.</p>
+          <p className="text-xs text-muted-foreground">Sent to SSLCommerz for this payment only. MinyMask doesn&apos;t store it.</p>
         </div>
       )}
     </div>
@@ -115,7 +115,7 @@ export function TipDialog({ open, onOpenChange, creatorId, creatorName, postId }
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2"><Heart className="size-5 text-pink-500" /> Tip {creatorName}</DialogTitle>
-          <DialogDescription>Tips go to the creator after a short refund window. DualSphere keeps a small fee.</DialogDescription>
+          <DialogDescription>Tips go to the creator after a short refund window. MinyMask keeps a small fee.</DialogDescription>
         </DialogHeader>
         <div className="flex flex-wrap gap-2">
           {["1", "3", "5", "10", "25"].map((v) => (

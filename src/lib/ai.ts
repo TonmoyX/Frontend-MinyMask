@@ -74,7 +74,7 @@ export async function transcribeVoice(audio: Blob): Promise<string> {
       res = await send();
     }
   } catch {
-    throw new ApiError(0, "NETWORK", "Can't reach DualSphere right now — check your connection and try again");
+    throw new ApiError(0, "NETWORK", "Can't reach MinyMask right now — check your connection and try again");
   }
   const data = await res.json().catch(() => null);
   if (!res.ok) throw new ApiError(res.status, data?.error?.code ?? "HTTP_ERROR", data?.error?.message ?? "Could not understand the recording");

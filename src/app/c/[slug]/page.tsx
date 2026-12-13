@@ -269,7 +269,7 @@ function CommunityInner() {
 
             {c?.isSuspended && (
               <p className="mt-4 flex items-start gap-2 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
-                <ShieldAlert className="mt-0.5 size-4 shrink-0" /> This community was suspended by DualSphere staff{c.suspendedReason ? `: ${c.suspendedReason}` : "."}
+                <ShieldAlert className="mt-0.5 size-4 shrink-0" /> This community was suspended by MinyMask staff{c.suspendedReason ? `: ${c.suspendedReason}` : "."}
               </p>
             )}
             {c?.viewer.mutedUntil && (

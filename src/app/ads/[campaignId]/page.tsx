@@ -350,7 +350,7 @@ export default function CampaignPage() {
                       </p>
                       <MiniMetrics m={ins?.byCreative[cr.id] ?? EMPTY} />
                       {cr.reviewReason && <p className="text-xs text-muted-foreground">{cr.reviewReason}</p>}
-                      {cr.status === "rejected" && <p className="flex items-center gap-1 text-xs text-destructive"><ShieldAlert className="size-3.5" /> Taken down by DualSphere staff</p>}
+                      {cr.status === "rejected" && <p className="flex items-center gap-1 text-xs text-destructive"><ShieldAlert className="size-3.5" /> Taken down by MinyMask staff</p>}
                       {cr.claimsToVerify.length > 0 && (
                         <p className="flex flex-wrap items-center gap-2 text-xs">
                           <span className="text-muted-foreground">Claims: {cr.claimsToVerify.join(", ")}</span>

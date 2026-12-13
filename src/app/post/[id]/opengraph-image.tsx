@@ -4,7 +4,7 @@ import { getPost, getSiteSettings } from "@/lib/seo";
 
 export const size = OG_SIZE;
 export const contentType = "image/png";
-export const alt = "Post on DualSphere";
+export const alt = "Post on MinyMask";
 
 /**
  * Per-post link preview (Facebook, WhatsApp, Messenger, X…): the post's photo or video,
@@ -13,7 +13,7 @@ export const alt = "Post on DualSphere";
 export default async function PostOgImage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const [p, s] = await Promise.all([getPost(id), getSiteSettings()]);
-  const site = s?.site.name ?? "DualSphere";
+  const site = s?.site.name ?? "MinyMask";
 
   if (!p) {
     return new ImageResponse(

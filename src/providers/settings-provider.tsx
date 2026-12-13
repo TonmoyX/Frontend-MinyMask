@@ -8,11 +8,11 @@ import type { PublicSettings } from "@/lib/types";
 
 export const FALLBACK_SETTINGS: PublicSettings = {
   site: {
-    name: "DualSphere",
+    name: "MinyMask",
     tagline: "Be yourself. Or be no one.",
     description: "A dual-mode social platform.",
     logoUrl: null,
-    footerText: "© DualSphere",
+    footerText: "© MinyMask",
     announcement: { enabled: false, text: "", variant: "info", link: null },
   },
   features: {

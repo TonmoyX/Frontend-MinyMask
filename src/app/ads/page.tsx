@@ -37,7 +37,7 @@ function CreateBusiness({ open, onOpenChange }: { open: boolean; onOpenChange: (
   return (
     <Dialog open={open} onOpenChange={(o) => !create.isPending && onOpenChange(o)}>
       <DialogContent className="sm:max-w-md">
-        <DialogHeader><DialogTitle>Create a business page</DialogTitle><DialogDescription>Ads always run from a business page and show its name. DualSphere staff verify it before ads go live.</DialogDescription></DialogHeader>
+        <DialogHeader><DialogTitle>Create a business page</DialogTitle><DialogDescription>Ads always run from a business page and show its name. MinyMask staff verify it before ads go live.</DialogDescription></DialogHeader>
         <div className="space-y-2.5">
           <div className="space-y-1"><Label htmlFor="b-name">Business name</Label><Input id="b-name" value={f.name} maxLength={60} onChange={(e) => setF((x) => ({ ...x, name: e.target.value, slug: x.slug || "" }))} /></div>
           <div className="space-y-1"><Label htmlFor="b-slug">Link</Label><Input id="b-slug" value={f.slug} maxLength={32} placeholder="my-shop" onChange={(e) => setF((x) => ({ ...x, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "") }))} /></div>
@@ -73,7 +73,7 @@ function AdsInner() {
   const selected = list.find((b) => b.id === params.get("b")) ?? list[0];
   const verify = useMutation({
     mutationFn: () => post(`/business/${selected!.id}/verification`),
-    onSuccess: () => { toast.success("Application sent — DualSphere will review your page"); qc.invalidateQueries({ queryKey: ["my-businesses"] }); },
+    onSuccess: () => { toast.success("Application sent — MinyMask will review your page"); qc.invalidateQueries({ queryKey: ["my-businesses"] }); },
     onError: (e) => toast.error(errorMessage(e)),
   });
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -139,7 +139,7 @@ function AdsInner() {
             <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">
               {selected.verification === "pending"
                 ? "Your page's application is being reviewed. You can create campaigns and add funds now — they start automatically once the page is approved."
-                : "To run ads, apply with your business page. After DualSphere approves the page, every funded campaign runs right away — no approval per ad."}
+                : "To run ads, apply with your business page. After MinyMask approves the page, every funded campaign runs right away — no approval per ad."}
             </p>
           )}
 

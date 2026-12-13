@@ -4,13 +4,13 @@ import { getProfile, getSiteSettings } from "@/lib/seo";
 
 export const size = OG_SIZE;
 export const contentType = "image/png";
-export const alt = "Profile on DualSphere";
+export const alt = "Profile on MinyMask";
 
 /** Per-profile link preview: cover, profile photo, name, @username and bio (locked profiles show only name + photo). */
 export default async function ProfileOgImage({ params }: { params: Promise<{ username: string }> }) {
   const { username } = await params;
   const [u, s] = await Promise.all([getProfile(username), getSiteSettings()]);
-  const site = s?.site.name ?? "DualSphere";
+  const site = s?.site.name ?? "MinyMask";
 
   if (!u) {
     return new ImageResponse(

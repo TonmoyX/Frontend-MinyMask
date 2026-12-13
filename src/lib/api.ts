@@ -84,7 +84,7 @@ export async function api<T = unknown>(path: string, opts: Opts = {}): Promise<T
     }, body instanceof Blob ? 120_000 : method === "GET" ? 20_000 : 45_000);
   } catch (e) {
     if (rest.signal?.aborted) throw e; // cancelled by the caller
-    throw new ApiError(0, "NETWORK", "Can't reach DualSphere right now — check your connection and try again");
+    throw new ApiError(0, "NETWORK", "Can't reach MinyMask right now — check your connection and try again");
   }
 
   // Expired or missing access token: refresh once and retry. The access cookie is deleted by the browser when it
@@ -136,7 +136,7 @@ export async function postStream(path: string, body: unknown, signal?: AbortSign
     });
   } catch (e) {
     if (signal?.aborted) throw e;
-    throw new ApiError(0, "NETWORK", "Can't reach DualSphere right now — check your connection and try again");
+    throw new ApiError(0, "NETWORK", "Can't reach MinyMask right now — check your connection and try again");
   }
   if (retry && (res.headers.get("x-auth-expired") === "1" || res.status === 401)) {
     const r = await refreshSession();

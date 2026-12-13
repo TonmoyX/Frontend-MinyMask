@@ -144,7 +144,7 @@ export function SignupForm({ onSuccess }: { onSuccess?: (u: SelfUser) => void })
           title="3–32 letters, numbers or underscores"
           error={errors.username}
         />
-        {f.username && <p className="mt-2 text-sm text-muted-foreground">Your profile: dualsphere/profile/<b className="text-foreground">{f.username}</b></p>}
+        {f.username && <p className="mt-2 text-sm text-muted-foreground">Your profile: minymask/profile/<b className="text-foreground">{f.username}</b></p>}
       </section>
 
       <section>
@@ -157,7 +157,7 @@ export function SignupForm({ onSuccess }: { onSuccess?: (u: SelfUser) => void })
       <input type="text" name="website" value={f.website} onChange={set("website")} tabIndex={-1} autoComplete="off" className="absolute -left-[9999px] h-0 w-0 opacity-0" aria-hidden />
 
       <p className="text-sm leading-relaxed text-muted-foreground">
-        On DualSphere you can post as yourself or anonymously. Anonymous posts are never linked to your profile.
+        On MinyMask you can post as yourself or anonymously. Anonymous posts are never linked to your profile.
         Anonymous posting unlocks {limits.anonAccountAgeHours} hours after you sign up.
       </p>
 
