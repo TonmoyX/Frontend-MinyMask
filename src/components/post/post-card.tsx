@@ -393,7 +393,7 @@ export function PostCard({ post, linkToDetail, variant }: { post: Post; linkToDe
         {/* Edge to edge: no side padding, like Facebook */}
         {post.media.length > 0 && (
           <div className="-mx-4 mt-3">
-            <MediaGrid media={post.media} bleed wide={post.postType === "avatar_update"} alt={post.postType === "avatar_update" ? `${post.author?.displayName ?? "User"}'s new profile picture` : undefined} />
+            <MediaGrid media={post.media} bleed alt={post.postType === "avatar_update" ? `${post.author?.displayName ?? "User"}'s new profile picture` : undefined} />
           </div>
         )}
         {post.locked && post.access && post.access !== "public" && post.author && (

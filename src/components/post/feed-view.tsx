@@ -70,7 +70,7 @@ function FeedViewInner() {
         </div>
       </aside>
 
-      <div className="mx-auto w-full max-w-[760px] space-y-4">
+      <div className="mx-auto w-full max-w-[680px] space-y-4">
         {unverified && (
           <div className="flex items-center gap-3 rounded-xl border border-warning/25 bg-warning/10 px-4 py-2.5 text-sm text-warning">
             <MailWarning className="size-4 shrink-0" />

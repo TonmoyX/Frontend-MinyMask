@@ -1,23 +1,57 @@
 "use client";
 
-import { useState } from "react";
-import { VideoPlayer } from "@/components/common/video-player";
+import { useEffect, useRef, useState } from "react";
+import { MEDIA_MAX_H, VideoPlayer } from "@/components/common/video-player";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import type { Media } from "@/lib/types";
 
-/** An image on a soft backdrop made from a blurred copy of itself, so narrow/tall photos still fill the frame nicely. */
-function FramedImage({ src, alt = "", single, wide = false, onOpen }: { src: string; alt?: string; single: boolean; wide?: boolean; onOpen: () => void }) {
-  if (wide)
-    return (
-      <button type="button" onClick={onOpen} className="block w-full overflow-hidden bg-zinc-100 dark:bg-zinc-900">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} alt={alt} loading="lazy" className="max-h-[800px] min-h-[220px] w-full object-cover" />
-      </button>
-    );
+/** A photo in a 2–4 grid: fills its tile. */
+function TileImage({ src, onOpen }: { src: string; onOpen: () => void }) {
   return (
-    <button type="button" onClick={onOpen} className="relative block size-full overflow-hidden bg-zinc-100 dark:bg-zinc-900">
-      {single && (
+    <button type="button" onClick={onOpen} className="absolute inset-0 overflow-hidden bg-zinc-100 dark:bg-zinc-900">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt="" loading="lazy" className="size-full object-cover" />
+    </button>
+  );
+}
+
+/** Filling the width may trim at most this much of a photo's height; taller ones are shown whole. */
+const MAX_TRIM = 0.25;
+
+/**
+ * One photo, full width, in its own shape — but never taller than MEDIA_MAX_H, so the whole post fits on screen (like
+ * the Facebook feed). A photo slightly too tall is trimmed top and bottom; a much taller one is shown whole on a
+ * blurred copy of itself. Tap opens the full photo.
+ */
+function SingleImage({ media, alt = "", onOpen }: { media: Media; alt?: string; onOpen: () => void }) {
+  const src = media.md ?? media.url;
+  const box = useRef<HTMLButtonElement>(null);
+  // Newer uploads come with their size, so the box has its shape before the photo loads
+  const [ratio, setRatio] = useState(media.w && media.h ? media.h / media.w : null); // height / width
+  const [whole, setWhole] = useState(false);
+  useEffect(() => {
+    const el = box.current;
+    if (!el || !ratio) return;
+    const ro = new ResizeObserver(() => {
+      const full = el.clientWidth * ratio; // height it would need at this width
+      setWhole(el.clientHeight < full * (1 - MAX_TRIM) || el.clientHeight > full + 1);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ratio]);
+  const measure = (img: HTMLImageElement | null) => {
+    if (img?.complete && img.naturalWidth) setRatio(img.naturalHeight / img.naturalWidth);
+  };
+  return (
+    <button
+      ref={box}
+      type="button"
+      onClick={onOpen}
+      style={{ aspectRatio: ratio ? 1 / ratio : 4 / 3 }}
+      className={cn("relative block min-h-[160px] w-full overflow-hidden bg-zinc-100 dark:bg-zinc-900", MEDIA_MAX_H)}
+    >
+      {whole && (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={src} alt="" aria-hidden loading="lazy" className="absolute inset-0 size-full scale-125 object-cover opacity-60 blur-2xl saturate-150 dark:opacity-45" />
@@ -25,12 +59,7 @@ function FramedImage({ src, alt = "", single, wide = false, onOpen }: { src: str
         </>
       )}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={src}
-        alt=""
-        loading="lazy"
-        className={cn("relative mx-auto size-full", single ? "max-h-[620px] min-h-[220px] object-contain" : "object-cover")}
-      />
+      <img ref={measure} src={src} alt={alt} loading="lazy" onLoad={(e) => measure(e.currentTarget)} className={cn("absolute inset-0 size-full", whole ? "object-contain" : "object-cover")} />
     </button>
   );
 }
@@ -39,9 +68,8 @@ function FramedImage({ src, alt = "", single, wide = false, onOpen }: { src: str
  * Post media.
  *  bleed → full card width with no rounded corners/border (feed & post page)
  *  default → inset, rounded (embedded previews)
- *  wide → a single photo always fills the width, no blurred sides (new profile pictures)
  */
-export function MediaGrid({ media, bleed = false, wide = false, alt }: { media: Media[]; bleed?: boolean; wide?: boolean; alt?: string }) {
+export function MediaGrid({ media, bleed = false, alt }: { media: Media[]; bleed?: boolean; alt?: string }) {
   const [open, setOpen] = useState<Media | null>(null);
   if (!media.length) return null;
   const n = media.length;
@@ -52,12 +80,15 @@ export function MediaGrid({ media, bleed = false, wide = false, alt }: { media: 
         {shown.map((m, i) => (
           <div
             key={m.url}
-            className={cn("relative", n === 1 ? "" : "aspect-square", n === 3 && i === 0 && "row-span-2 aspect-auto")}
+            // 3–4 photos stack in two rows: flatter tiles on wide cards keep the whole grid about as tall as one photo
+            className={cn("relative", n === 1 ? "@container" : n === 2 ? "aspect-square" : "aspect-square sm:aspect-[4/3]", n === 3 && i === 0 && "row-span-2 aspect-auto sm:aspect-auto")}
           >
             {m.type === "video" ? (
               <VideoPlayer src={m.url} sd={m.sd} poster={m.poster} fill={n > 1} className={cn("bg-gradient-to-br from-zinc-900 via-zinc-800 to-zinc-900", n > 1 && "size-full")} />
+            ) : n === 1 ? (
+              <SingleImage media={m} alt={alt} onOpen={() => setOpen(m)} />
             ) : (
-              <FramedImage src={m.md ?? m.url} alt={alt} single={n === 1} wide={wide && n === 1} onOpen={() => setOpen(m)} />
+              <TileImage src={m.md ?? m.url} onOpen={() => setOpen(m)} />
             )}
             {i === 3 && n > 4 && (
               <button type="button" onClick={() => setOpen(m)} className="absolute inset-0 grid place-items-center bg-black/55 text-3xl font-bold text-white">

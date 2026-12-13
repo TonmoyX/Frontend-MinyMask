@@ -47,6 +47,9 @@ export function takeVideoState(src: string) {
   return s;
 }
 
+/** Tallest a single photo or video gets in a post: 4:5 of the card on phones, and always short enough to see the whole post. */
+export const MEDIA_MAX_H = "max-h-[min(125cqw,560px,70svh)]";
+
 /**
  * src: the main (720p) file — also the key for feed ↔ modal continuity.
  * sd: optional 360p copy (used on data saver / slow networks, or when picked in ⚙ Quality). poster: still frame.
@@ -320,7 +323,7 @@ export function VideoPlayer({ src, sd, poster, className, videoClassName, fill =
           if (v.buffered.length && v.duration) setBuffered(v.buffered.end(v.buffered.length - 1) / v.duration);
         }}
         onVolumeChange={(e) => { setMuted(e.currentTarget.muted); setVolumeState(e.currentTarget.volume); }}
-        className={cn("block w-full cursor-pointer", fullscreen ? "max-h-screen object-contain" : fill ? "size-full object-cover" : "max-h-[620px] object-contain", videoClassName)}
+        className={cn("block w-full cursor-pointer", fullscreen ? "max-h-screen object-contain" : fill ? "size-full object-cover" : cn(MEDIA_MAX_H, "object-contain"), videoClassName)}
       />
 
       {/* Big centre button before the first play / after it ends */}
