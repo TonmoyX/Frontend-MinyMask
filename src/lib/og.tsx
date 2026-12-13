@@ -61,14 +61,22 @@ export const drawable = (url?: string | null, mime?: string) =>
   !!url && (mime ? /^image\/(png|jpe?g|gif)$/.test(mime) : /\.(png|jpe?g|gif)(\?|$)/i.test(url));
 
 // Read once per server start and inlined, so drawing a preview never needs a request to ourselves
-const LOGO = `data:image/png;base64,${readFileSync(join(process.cwd(), "public/logo.png")).toString("base64")}`;
+const brandPng = (file: string) => `data:image/png;base64,${readFileSync(join(process.cwd(), "public", file)).toString("base64")}`;
+const LOGO = brandPng("logo.png");
+// The preview font has no bold, so the brand name is a picture of the site's own lettering (bold, logo colours)
+const WORDMARK = { dark: brandPng("wordmark-dark.png"), light: brandPng("wordmark-light.png") };
 
 export function OgLogo({ name, dark = true }: { name: string; dark?: boolean }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={LOGO} width={56} height={56} alt="" />
-      <div style={{ fontSize: 30, fontWeight: 800, color: dark ? "white" : "#0a0a0f" }}>{name}</div>
+      {name === "MinyMask" ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={dark ? WORDMARK.dark : WORDMARK.light} width={149} height={40} alt="" />
+      ) : (
+        <div style={{ fontSize: 30, fontWeight: 800, color: dark ? "white" : "#0a0a0f" }}>{name}</div>
+      )}
     </div>
   );
 }

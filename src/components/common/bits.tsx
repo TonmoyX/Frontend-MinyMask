@@ -14,9 +14,9 @@ import type { Role } from "@/lib/types";
  */
 /** `phoneName`: the name shows on phones only (like the app's top bar); bigger screens show just the mark. */
 export function Logo({ name = "MinyMask", className, hideName = false, phoneName = false }: { name?: string; className?: string; hideName?: boolean; phoneName?: boolean }) {
-  const split = /^(.+?)([A-Z][a-z]+)$/.exec(name); // "MinyMask" → "Miny" + glowing "Mask"
+  const split = /^(.+?)([A-Z][a-z]+)$/.exec(name); // "MinyMask" → "Miny" + "Mask" in the logo's colours
   return (
-    <Link href="/" aria-label={`${name} home`} className={cn("group flex items-center gap-2.5 font-heading text-lg font-bold", className)}>
+    <Link href="/" aria-label={`${name} home`} className={cn("group flex items-center gap-2.5 font-heading text-lg font-extrabold", className)}>
       {/* callers resize the mark through this first span */}
       <span className="relative size-9 shrink-0">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -27,7 +27,7 @@ export function Logo({ name = "MinyMask", className, hideName = false, phoneName
       ) : (
         <span className={cn(phoneName && "text-[19px] sm:sr-only")}>
           {split ? split[1] : name}
-          {split && <span className="bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 bg-clip-text text-transparent">{split[2]}</span>}
+          {split && <span className="text-brand">{split[2]}</span>}
         </span>
       )}
     </Link>
