@@ -45,6 +45,10 @@ function LockedCard({ name }: { name: string }) {
   );
 }
 
+/** The longer the name, the smaller the heading, so most names stay on one line. */
+const nameSize = (name: string) =>
+  name.length > 32 ? "text-xl sm:text-2xl" : name.length > 18 ? "text-2xl sm:text-3xl" : "text-3xl sm:text-4xl";
+
 /** Empty tab for locked profiles (Facebook shows nothing, not even mutual friends). */
 function EmptyTab({ icon, title }: { icon: React.ReactNode; title: string }) {
   return (
@@ -191,9 +195,9 @@ function ProfileInner() {
         </div>
 
         <div className="px-4 pb-4 sm:px-8">
-          <div className="-mt-16 flex flex-col gap-3 sm:-mt-20 sm:flex-row sm:items-end sm:gap-5 lg:-mt-24">
-            {/* Avatar */}
-            <div className="relative shrink-0 self-start sm:self-auto">
+          <div className="-mt-16 flex flex-col gap-3 sm:-mt-20 sm:flex-row sm:flex-wrap sm:items-end sm:gap-x-5 lg:-mt-24">
+            {/* Avatar — always over the cover's edge, however tall the name beside it gets */}
+            <div className="relative shrink-0 self-start sm:mt-4 lg:mt-6">
               {user ? (
                 <button
                   type="button"
@@ -238,15 +242,18 @@ function ProfileInner() {
               ))}
             </div>
 
-            {/* Name, handle and stats */}
-            <div className="min-w-0 flex-1 sm:pt-[92px] sm:pb-2 lg:pt-[108px]">
+            {/* Name, handle and stats (the buttons go below when there isn't room for both) */}
+            <div className="min-w-0 flex-1 sm:min-w-72 sm:pt-[92px] sm:pb-2 lg:pt-[108px]">
               {isLoading || !user ? (
                 <div className="space-y-2"><Skeleton className="h-6 w-48" /><Skeleton className="h-4 w-32" /></div>
               ) : (
                 <>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h1 className="text-3xl font-bold break-all sm:text-4xl">{user.displayName}</h1>
-                    {user.isVerified && <VerifiedMark />}
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    {/* Long names get smaller and break between words; the badge stays beside the last word */}
+                    <h1 className={cn("min-w-0 font-bold text-balance wrap-anywhere", nameSize(user.displayName))}>
+                      {user.displayName}
+                      {user.isVerified && <>{"\u00A0"}<span className="inline-block align-middle"><VerifiedMark /></span></>}
+                    </h1>
                     <RoleBadge role={user.role} />
                   </div>
                   <p className="mt-0.5 flex flex-wrap items-center gap-2 text-[15px] text-muted-foreground">
@@ -299,7 +306,7 @@ function ProfileInner() {
 
             {/* Actions */}
             {user && (
-              <div className="flex flex-wrap items-center gap-2 sm:justify-end sm:pb-2">
+              <div className="flex flex-wrap items-center gap-2 sm:ml-auto sm:justify-end sm:pb-2">
                 {isMe ? (
                   <>
                     <Button onClick={() => setStoryOpen(true)}><Plus strokeWidth={2.75} /> Add to story</Button>
