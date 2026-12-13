@@ -20,7 +20,7 @@ export function MutualFriendsLine({ p, onOpen }: { p: Profile; onOpen: () => voi
   return (
     <button type="button" onClick={onOpen} className="mt-3 flex items-center gap-2 text-left text-sm text-muted-foreground hover:text-foreground">
       <span className="flex -space-x-2">
-        {pv.slice(0, 5).map((m) => <UserAvatar key={m.id} src={m.avatarUrl} name={m.displayName} className="size-7 text-[9px] ring-2 ring-card" />)}
+        {pv.slice(0, 5).map((m) => <UserAvatar key={m.id} src={m.avatarUrl} name={m.displayName} className="size-7 ring-2 ring-card" />)}
       </span>
       <span><b className="font-semibold text-foreground">{n} mutual friend{n > 1 ? "s" : ""}</b> · {text}</span>
     </button>

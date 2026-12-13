@@ -1,7 +1,8 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Copy, Megaphone, MoreHorizontal, Pencil, Plus, Send, Sparkles, Trash2, Wallet } from "lucide-react";
+import { Copy, Megaphone, MoreHorizontal, Pencil, Plus, Sparkles, Trash2, Wallet } from "lucide-react";
+import { Send } from "@/components/common/send-icon";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";

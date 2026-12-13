@@ -2,9 +2,10 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence } from "framer-motion";
-import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, CirclePlus, Plus, SquarePen } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { UserAvatar } from "@/components/common/bits";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { get } from "@/lib/api";
 import { getSocket } from "@/lib/socket";
 import type { StoryGroup } from "@/lib/types";
@@ -13,8 +14,11 @@ import { useAuth } from "@/providers/auth-provider";
 import { CreateStoryDialog } from "./create-story-dialog";
 import { StoryViewer } from "./story-viewer";
 
-/** Facebook-style stories row at the top of the feed. */
-export function StoriesBar() {
+const ITEM = "flex w-[76px] shrink-0 flex-col items-center gap-1.5";
+const NAME = "w-full truncate px-0.5 text-center text-xs text-muted-foreground";
+
+/** Row of circles at the top of the feed: "+" (new post or story), then everyone with a live story. */
+export function StoriesBar({ onCreatePost }: { onCreatePost: () => void }) {
   const { user } = useAuth();
   const qc = useQueryClient();
   const scroller = useRef<HTMLDivElement>(null);
@@ -40,60 +44,48 @@ export function StoriesBar() {
 
   return (
     <div className="relative">
-      <div ref={scroller} className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] sm:gap-2.5">
-        {/* Create story */}
-        {/* Create story — Facebook-style: photo on top, a separate panel below, "+" sitting on the seam */}
-        <button
-          onClick={() => setCreating(true)}
-          className="group relative flex h-48 w-28 shrink-0 flex-col overflow-hidden rounded-xl bg-white text-left shadow-sm ring-1 ring-black/5 transition-shadow hover:shadow-md sm:w-[7.5rem] dark:bg-[#242526] dark:ring-white/5"
-        >
-          <div className="relative h-[70%] overflow-hidden bg-zinc-200 dark:bg-black">
-            {user.avatarUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={user.avatarUrl} alt="" className="size-full object-cover transition-transform duration-300 group-hover:scale-105" />
-            ) : (
-              <div className="grid size-full place-items-center bg-gradient-to-br from-identity/30 to-anon/20 text-3xl font-bold text-identity">{user.displayName[0]}</div>
-            )}
-            <span className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/10" />
-          </div>
-          <div className="relative flex flex-1 items-end justify-center pb-2.5">
-            {/* the ring uses the panel colour so the button looks cut into the seam */}
-            <span className="absolute top-0 left-1/2 grid size-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-4 border-white bg-[#0866ff] text-white shadow-sm transition-transform group-hover:scale-105 dark:border-[#242526]">
-              <Plus className="size-5" strokeWidth={2.75} />
+      <div ref={scroller} className="flex gap-1 overflow-x-auto py-1 [scrollbar-width:none]">
+        {/* "+" → a post or a story */}
+        <DropdownMenu>
+          <DropdownMenuTrigger aria-label="Create a post or story" className={cn(ITEM, "group outline-none")}>
+            <span className="grid size-[66px] place-items-center rounded-full border border-primary/30 bg-primary/10 text-primary transition-colors group-hover:bg-primary/20 group-focus-visible:ring-2 group-focus-visible:ring-ring group-data-[state=open]:bg-primary/20">
+              <Plus className="size-7" strokeWidth={2.5} />
             </span>
-            <span className="text-[13px] font-semibold text-foreground">Create story</span>
-          </div>
-        </button>
-
-        {/* One card per person (your own first if you have stories) */}
-        {groups.map((g, i) => {
-          const latest = g.stories.at(-1)!;
-          return (
-            <button key={g.author.id} onClick={() => setViewing(i)} className="group relative h-48 w-28 shrink-0 overflow-hidden rounded-xl bg-black text-left shadow-sm sm:w-[7.5rem]">
-              {latest.kind === "image" && latest.mediaUrl && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={latest.mediaUrl} alt="" className="size-full object-cover transition-transform duration-300 group-hover:scale-105" />
-              )}
-              {latest.kind === "video" && latest.mediaUrl && (latest.posterUrl
-                // eslint-disable-next-line @next/next/no-img-element
-                ? <img src={latest.posterUrl} alt="" className="size-full object-cover transition-transform duration-300 group-hover:scale-105" />
-                : <video src={latest.mediaUrl} muted preload="metadata" className="size-full object-cover" />)}
-              {latest.kind === "text" && (
-                <div className="grid size-full place-items-center p-2" style={{ background: latest.background ?? undefined }}>
-                  <p className="line-clamp-4 text-center text-xs font-bold text-white">{latest.text}</p>
-                </div>
-              )}
-              <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/60" />
-              <span className={cn("absolute top-2 left-2 rounded-full p-[3px]", g.hasUnseen ? "bg-gradient-to-tr from-primary via-fuchsia-500 to-anon" : "bg-white/40")}>
-                <UserAvatar src={g.author.avatarUrl} name={g.author.displayName} className="size-9 border-2 border-black text-[10px]" />
+            <span className={cn(NAME, "font-medium text-foreground")}>Create</span>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-60">
+            <DropdownMenuItem onClick={onCreatePost} className="gap-3 py-2">
+              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-identity/15 text-identity"><SquarePen className="size-4" /></span>
+              <span>
+                <span className="block font-medium">Post</span>
+                <span className="block text-xs text-muted-foreground">Share it in the feed</span>
               </span>
-              <span className="absolute inset-x-2 bottom-2 truncate text-xs font-semibold text-white drop-shadow">{g.isMe ? "Your story" : g.author.displayName}</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setCreating(true)} className="gap-3 py-2">
+              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-anon/15 text-anon"><CirclePlus className="size-4" /></span>
+              <span>
+                <span className="block font-medium">Story</span>
+                <span className="block text-xs text-muted-foreground">Disappears after 24 hours</span>
+              </span>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        {/* Only people with a live story (your own first if you have one) */}
+        {groups.map((g, i) => {
+          const name = g.isMe ? "Your story" : g.author.displayName;
+          return (
+            <button key={g.author.id} onClick={() => setViewing(i)} title={name} aria-label={g.isMe ? "View your story" : `View ${name}'s story`} className={cn(ITEM, "group")}>
+              <span className={cn("rounded-full p-[3px] transition-transform group-hover:scale-105", g.hasUnseen ? "bg-gradient-to-tr from-primary via-fuchsia-500 to-anon" : "bg-muted-foreground/35")}>
+                <UserAvatar src={g.author.avatarUrl} name={g.author.displayName} className="size-[60px] border-[2.5px] border-background bg-background text-base" />
+              </span>
+              <span className={NAME}>{g.isMe ? name : name.split(" ")[0]}</span>
             </button>
           );
         })}
       </div>
 
-      {groups.length > 3 && (
+      {groups.length > 6 && (
         <>
           <button onClick={() => scroll(-1)} className="absolute top-1/2 -left-3 hidden size-9 -translate-y-1/2 place-items-center rounded-full border bg-card shadow-md hover:bg-accent sm:grid" aria-label="Scroll stories left"><ChevronLeft className="size-5" /></button>
           <button onClick={() => scroll(1)} className="absolute top-1/2 -right-3 hidden size-9 -translate-y-1/2 place-items-center rounded-full border bg-card shadow-md hover:bg-accent sm:grid" aria-label="Scroll stories right"><ChevronRight className="size-5" /></button>

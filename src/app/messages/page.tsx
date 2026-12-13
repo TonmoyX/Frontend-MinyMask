@@ -1,6 +1,6 @@
 "use client";
 
-import { Send } from "lucide-react";
+import { Send } from "@/components/common/send-icon";
 import { useState } from "react";
 import { NewMessageDialog } from "@/components/messages/new-message-dialog";
 import { Button } from "@/components/ui/button";

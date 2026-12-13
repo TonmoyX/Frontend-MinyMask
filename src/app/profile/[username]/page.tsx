@@ -2,7 +2,8 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { Ban, Briefcase, Camera, GraduationCap, MapPin, Clapperboard, Flag, VenetianMask, Link2, Lock, LockOpen, MoreHorizontal, Plus, Send, Settings, ShieldCheck, Trash2, Upload, Users, ImageIcon } from "lucide-react";
+import { Ban, Briefcase, Camera, GraduationCap, MapPin, Clapperboard, Flag, VenetianMask, Link2, Lock, LockOpen, MoreHorizontal, Plus, Settings, ShieldCheck, Trash2, Upload, Users, ImageIcon } from "lucide-react";
+import { Send } from "@/components/common/send-icon";
 import { ReportDialog } from "@/components/post/report-dialog";
 import { CreateStoryDialog } from "@/components/stories/create-story-dialog";
 import Link from "next/link";

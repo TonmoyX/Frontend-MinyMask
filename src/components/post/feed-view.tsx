@@ -35,6 +35,7 @@ function FeedViewInner() {
   const mode: FeedMode = useFeedMode();
   const { user, refetch } = useAuth();
   const [resending, setResending] = useState(false);
+  const [composing, setComposing] = useState(false); // "+" → Post
   const { features } = useSettings();
   // Only while the admin requires verified emails (older API: isVerified was the email flag)
   const unverified = features.requireEmailVerification && !!user && !(user.emailVerified ?? user.isVerified);
@@ -100,8 +101,8 @@ function FeedViewInner() {
           </div>
         ) : (
           <>
-            <PostComposer key={`composer-${mode}`} defaultMode={mode === "anonymous" ? "anonymous" : "identity"} />
-            <StoriesBar />
+            <StoriesBar onCreatePost={() => setComposing(true)} />
+            <PostComposer key={`composer-${mode}`} bar={false} open={composing} onOpenChange={setComposing} defaultMode={mode === "anonymous" ? "anonymous" : "identity"} />
           </>
         )}
 

@@ -74,7 +74,10 @@ export function UserAvatar({ src, name, className, style }: { src?: string | nul
   return (
     <Avatar className={cn("size-10", className)} style={style}>
       {src ? <AvatarImage src={src} alt={name} className="object-cover" /> : null}
-      <AvatarFallback className="bg-identity/15 font-medium text-identity">{initials || "?"}</AvatarFallback>
+      {/* Initials follow the circle's own size (35% of it, 28% on big ones, like the app), from 16px stacks to profile photos */}
+      <AvatarFallback className="@container overflow-hidden bg-identity/15 font-medium text-identity">
+        <span className="text-[35cqw] leading-none @min-[96px]:text-[28cqw]">{initials || "?"}</span>
+      </AvatarFallback>
     </Avatar>
   );
 }

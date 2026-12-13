@@ -1,7 +1,8 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Bell, CircleUserRound, Clapperboard, Home, Search, Send, Users, UsersRound } from "lucide-react";
+import { Bell, CircleUserRound, Clapperboard, Home, Search, Users, UsersRound } from "lucide-react";
+import { Send } from "@/components/common/send-icon";
 import { GroupsIcon } from "@/components/common/groups-icon";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";

@@ -2,7 +2,8 @@
 
 import { useInfiniteQuery, useMutation, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { Bell, CheckCheck, Gavel, Heart, MessageCircle, MessageSquareReply, Send, Tag, ShieldAlert, UserCheck, UserPlus, VenetianMask } from "lucide-react";
+import { Bell, CheckCheck, Gavel, Heart, MessageCircle, MessageSquareReply, Tag, ShieldAlert, UserCheck, UserPlus, VenetianMask } from "lucide-react";
+import { Send } from "@/components/common/send-icon";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";

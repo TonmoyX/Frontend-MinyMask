@@ -15,7 +15,7 @@ export function MutualLine({ count, preview, className }: { count: number; previ
     <div className={cn("flex items-center gap-1.5 text-xs text-muted-foreground", className)}>
       <div className="flex -space-x-1.5">
         {preview.slice(0, 3).map((p) => (
-          <UserAvatar key={p.id} src={p.avatarUrl} name={p.displayName} className="size-4 text-[7px] ring-2 ring-card" />
+          <UserAvatar key={p.id} src={p.avatarUrl} name={p.displayName} className="size-5 ring-2 ring-card" />
         ))}
       </div>
       <span>{count} mutual friend{count > 1 ? "s" : ""}</span>

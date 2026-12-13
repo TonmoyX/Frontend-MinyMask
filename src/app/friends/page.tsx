@@ -2,7 +2,8 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence } from "framer-motion";
-import { Search, Send, UserCheck, UserPlus, Users } from "lucide-react";
+import { Search, UserCheck, UserPlus, Users } from "lucide-react";
+import { Send } from "@/components/common/send-icon";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";

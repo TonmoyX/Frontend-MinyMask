@@ -36,13 +36,19 @@ interface Pending {
 /** When posting into a community: its id/name and anonymous policy decide which modes are allowed. */
 export interface ComposerCommunity { id: string; slug: string; name: string; anonPolicy: "off" | "allowed" | "anon_only"; visibility: "public" | "private" | "invite_only" }
 
-export function PostComposer({ defaultMode = "identity", community, onPosted }: { defaultMode?: Visibility; community?: ComposerCommunity; onPosted?: (p: Post) => void }) {
+export function PostComposer({ defaultMode = "identity", community, onPosted, bar = true, open: openProp, onOpenChange }: {
+  defaultMode?: Visibility; community?: ComposerCommunity; onPosted?: (p: Post) => void;
+  /** false = no one-line bar; the modal is opened from elsewhere with `open` (the feed's "+" circle). */
+  bar?: boolean; open?: boolean; onOpenChange?: (open: boolean) => void;
+}) {
   const { user } = useAuth();
   const { features, limits } = useSettings();
   const qc = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
   const textRef = useRef<HTMLTextAreaElement>(null);
-  const [open, setOpen] = useState(false);
+  const [innerOpen, setInnerOpen] = useState(false);
+  const open = openProp ?? innerOpen;
+  const setOpen = (o: boolean) => { setInnerOpen(o); onOpenChange?.(o); };
   const [content, setContent] = useState("");
   const [mode, setMode] = useState<Visibility>(defaultMode);
   const [sharePolicy, setSharePolicy] = useState<SharePolicy>("everyone");
@@ -172,7 +178,7 @@ export function PostComposer({ defaultMode = "identity", community, onPosted }: 
   return (
     <>
       {/* ── One-line bar ── */}
-      <div className="flex items-center gap-2 rounded-2xl border bg-card p-3 sm:gap-3 sm:p-4">
+      {bar && <div className="flex items-center gap-2 rounded-2xl border bg-card p-3 sm:gap-3 sm:p-4">
         <Link href={`/profile/${user.username}`} className="shrink-0">
           <UserAvatar src={user.avatarUrl} name={user.displayName} className="size-10" />
         </Link>
@@ -189,7 +195,7 @@ export function PostComposer({ defaultMode = "identity", community, onPosted }: 
           </button>
         )}
         <Button onClick={() => setOpen(true)} className="hidden h-10 rounded-full px-5 font-semibold sm:inline-flex">Post</Button>
-      </div>
+      </div>}
 
       {features.mediaUploadsEnabled && (
         <input

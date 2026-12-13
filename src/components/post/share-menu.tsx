@@ -1,7 +1,8 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient, type InfiniteData, type QueryClient } from "@tanstack/react-query";
-import { Check, ChevronDown, Link2, MessageCircle, PenLine, Search, Send, UserRound, VenetianMask, Zap } from "lucide-react";
+import { Check, ChevronDown, Link2, MessageCircle, PenLine, Search, UserRound, VenetianMask, Zap } from "lucide-react";
+import { Send } from "@/components/common/send-icon";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";

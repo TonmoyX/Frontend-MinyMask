@@ -1,25 +1,24 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { scrollBarsTracker } from "./scroll-bars-tracker";
 
 /**
- * Mobile app-style bars: hidden while the user scrolls DOWN the page, shown again as soon as they scroll UP
- * (or reach the top). Small jitters are ignored so the bars don't flicker.
+ * Mobile app-style bars: hidden while the user scrolls DOWN the page, shown again only when they scroll UP
+ * (or reach the top) — not when the page shifts by itself (see scrollBarsTracker).
  */
-export function useHideOnScroll({ threshold = 8, topOffset = 64 } = {}) {
+export function useHideOnScroll() {
   const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
-    let last = window.scrollY;
+    const track = scrollBarsTracker();
+    const measure = () => track(window.scrollY, document.documentElement.scrollHeight, window.innerHeight);
+    measure(); // start from where the page is now (it may open already scrolled)
     let ticking = false;
     const update = () => {
       ticking = false;
-      const y = Math.max(window.scrollY, 0);
-      const delta = y - last;
-      if (y <= topOffset) setHidden(false);
-      else if (delta > threshold) setHidden(true);
-      else if (delta < -threshold) setHidden(false);
-      if (Math.abs(delta) > threshold || y <= topOffset) last = y;
+      const next = measure();
+      if (next !== null) setHidden(next);
     };
     const onScroll = () => {
       if (!ticking) {
@@ -29,7 +28,7 @@ export function useHideOnScroll({ threshold = 8, topOffset = 64 } = {}) {
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [threshold, topOffset]);
+  }, []);
 
   return hidden;
 }
