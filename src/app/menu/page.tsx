@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Spinner } from "@/components/common/bits";
+import { InstallApp } from "@/components/app/install-app";
 import { AccountMenuPanels } from "@/components/layout/account-menu";
 import { ReportProblemDialog } from "@/components/layout/report-problem";
 import { useAuth } from "@/providers/auth-provider";
@@ -18,7 +19,7 @@ export default function MenuPage() {
     <div className="mx-auto max-w-xl px-3 pt-3 pb-6">
       <h1 className="px-1 pb-3 font-sans text-2xl font-extrabold tracking-normal">Menu</h1>
       <div className="rounded-2xl border bg-card p-2">
-        <AccountMenuPanels onReport={() => setReporting(true)} />
+        <AccountMenuPanels onReport={() => setReporting(true)} belowProfile={<InstallApp place="menu" className="mb-2 rounded-xl shadow-sm" />} />
       </div>
       <ReportProblemDialog open={reporting} onOpenChange={setReporting} />
     </div>

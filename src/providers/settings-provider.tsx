@@ -38,6 +38,8 @@ export function SettingsProvider({ children, initial }: { children: ReactNode; i
     queryKey: ["settings"],
     queryFn: () => get<PublicSettings>("/settings/public"),
     initialData: initial ?? undefined,
+    // The server's copy is cached and can be old (first visit after a quiet while) → show it, but check right away
+    initialDataUpdatedAt: 0,
     staleTime: 60_000,
     // While the site is in maintenance, poll so the page reopens by itself even if the socket push is missed
     refetchInterval: (q) => (q.state.data?.features.maintenanceMode ? 30_000 : false),

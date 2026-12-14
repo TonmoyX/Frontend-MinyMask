@@ -2,7 +2,7 @@
 
 import { ShieldCheck } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { Spinner } from "@/components/common/bits";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,15 +13,22 @@ import { FloatingInput } from "./floating-field";
 
 type LoginRes = { mfaRequired: true; challenge: string } | { mfaRequired: false; user: SelfUser } | { mfaRequired: false; user: null; suspended: true };
 
+const never = () => () => {};
+
 /** Email/username + password login with a TOTP step when 2FA is on. */
 export function LoginForm({ onSuccess }: { onSuccess?: (u: SelfUser) => void }) {
   const { setUser, setSuspended } = useAuth();
-  const [identifier, setIdentifier] = useState("");
-  const [password, setPassword] = useState("");
+  // The browser keeps these two values (read on submit), not React: the form is in the page's HTML, and React would wipe
+  // what was typed or autofilled before it loaded. `sent` refills them when coming back from the 2FA step.
+  const idRef = useRef<HTMLInputElement>(null);
+  const pwRef = useRef<HTMLInputElement>(null);
+  const [sent, setSent] = useState<{ identifier: string; password: string } | null>(null);
   const [challenge, setChallenge] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Until React runs, "Log in" must not be a submit button: the browser would reload the page
+  const ready = useSyncExternalStore(never, () => true, () => false);
 
   const done = (u: SelfUser | null) => {
     // Suspended account: signed in, but only to the suspension screen
@@ -39,7 +46,9 @@ export function LoginForm({ onSuccess }: { onSuccess?: (u: SelfUser) => void }) 
         const r = await post<{ user: SelfUser | null }>("/auth/login/mfa", { challenge, code });
         done(r.user);
       } else {
-        const r = await post<LoginRes>("/auth/login", { identifier, password });
+        const typed = { identifier: idRef.current?.value ?? "", password: pwRef.current?.value ?? "" };
+        setSent(typed);
+        const r = await post<LoginRes>("/auth/login", typed);
         if (r.mfaRequired) setChallenge(r.challenge);
         else done(r.user);
       }
@@ -79,11 +88,11 @@ export function LoginForm({ onSuccess }: { onSuccess?: (u: SelfUser) => void }) 
 
   return (
     <form onSubmit={submit} className="space-y-3">
-      <FloatingInput label="Email address or username" autoComplete="username" autoFocus value={identifier} onChange={(e) => setIdentifier(e.target.value)} required />
-      <FloatingInput label="Password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+      <FloatingInput label="Email address or username" autoComplete="username" autoFocus ref={idRef} defaultValue={sent?.identifier} required />
+      <FloatingInput label="Password" type="password" autoComplete="current-password" ref={pwRef} defaultValue={sent?.password} required />
       {error && <p role="alert" className="px-1 text-sm text-destructive">{error}</p>}
       <div className="pt-2">
-        <Button className={pill} disabled={busy}>{busy && <Spinner />} Log in</Button>
+        <Button type={ready ? "submit" : "button"} className={pill} disabled={busy}>{busy && <Spinner />} Log in</Button>
       </div>
       <div className="pt-3 text-center">
         <Link href="/forgot-password" className="text-[15px] font-medium hover:underline">Forgotten password?</Link>

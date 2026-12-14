@@ -3,6 +3,7 @@ import { DM_Sans, Instrument_Serif, JetBrains_Mono, Plus_Jakarta_Sans } from "ne
 import { SiteChrome } from "@/components/layout/site-chrome";
 import { getSiteSettings, SITE_URL } from "@/lib/seo";
 import { Providers } from "@/providers/providers";
+import { firstPaintScript } from "@/lib/first-paint";
 import { themeInitScript } from "@/lib/theme";
 import "./globals.css";
 
@@ -47,6 +48,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <head>
         {/* Applies the saved light/dark theme before first paint (no flash) */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: firstPaintScript }} />
       </head>
       <body className="antialiased">
         <Providers initialSettings={settings}>

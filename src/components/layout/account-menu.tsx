@@ -94,9 +94,10 @@ export function AccountMenu({ placement = "header" }: { placement?: "header" | "
 
 /**
  * The menu itself: profile card, rows, and the settings / help / display panels. Used by the header popover and by
- * the phone Menu page (the "You" tab, like the Android app). `onDone` runs after picking a link.
+ * the phone Menu page (the "You" tab, like the Android app). `onDone` runs after picking a link; `belowProfile` goes
+ * under the profile card.
  */
-export function AccountMenuPanels({ onDone, onReport }: { onDone?: () => void; onReport: () => void }) {
+export function AccountMenuPanels({ onDone, onReport, belowProfile }: { onDone?: () => void; onReport: () => void; belowProfile?: ReactNode }) {
   const { user, logout } = useAuth();
   const { site, ai } = useSettings();
   const router = useRouter();
@@ -141,6 +142,7 @@ export function AccountMenuPanels({ onDone, onReport }: { onDone?: () => void; o
                     </Link>
                   </div>
 
+                  {belowProfile}
                   {ai?.enabled && <Row icon={<Bot />} label="MinyMask AI" hint="Chat, write, translate" href="/ai" onClick={close} />}
                   <Row icon={<Bookmark />} label="Saved" hint="Posts you've saved" href="/saved" onClick={close} />
                   <Row icon={<Sparkles />} label="Creator studio" hint="Memberships, tips, paid posts" href="/creator" onClick={close} />

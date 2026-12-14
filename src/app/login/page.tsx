@@ -1,24 +1,21 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { AuthLanding } from "@/components/auth/auth-landing";
 import { useAuth } from "@/providers/auth-provider";
 
-function safeNext(next: string | null) {
+/** Where to go after logging in (?next=…). Read when needed: useSearchParams would leave the whole page out of the HTML. */
+function nextPath() {
+  const next = new URLSearchParams(window.location.search).get("next");
   return next?.startsWith("/") && !next.startsWith("//") ? next : "/";
 }
 
-function LoginInner() {
+export default function LoginPage() {
   const router = useRouter();
   const { user } = useAuth();
-  const next = safeNext(useSearchParams().get("next"));
   useEffect(() => {
-    if (user) router.replace(next);
-  }, [user, next, router]);
-  return <AuthLanding onSuccess={() => router.push(next)} />;
-}
-
-export default function LoginPage() {
-  return <Suspense><LoginInner /></Suspense>;
+    if (user) router.replace(nextPath());
+  }, [user, router]);
+  return <AuthLanding onSuccess={() => router.push(nextPath())} />;
 }

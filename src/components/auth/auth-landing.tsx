@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { Heart, Lock, MessageCircle, Smile, UserRound, VenetianMask } from "lucide-react";
 import Link from "next/link";
+import { InstallApp } from "@/components/app/install-app";
 import { Logo } from "@/components/common/bits";
 import { Button } from "@/components/ui/button";
 import type { SelfUser } from "@/lib/types";
@@ -92,12 +93,10 @@ export function AuthLanding({ onSuccess }: { onSuccess?: (u: SelfUser) => void }
       {/* Brand + headline */}
       <section className="px-5 pt-6 sm:px-10 sm:pt-8 lg:col-start-1 lg:row-start-1 lg:px-14 lg:pt-10">
         <Logo name={site.name} className="text-xl sm:text-2xl [&>span:first-child]:size-10 sm:[&>span:first-child]:size-12" />
-        <motion.h1
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
+        {/* Entrance in CSS, not framer-motion: that would keep the form invisible until JavaScript has loaded */}
+        <h1
           style={{ fontFamily: "var(--font-display), var(--font-dm-sans), sans-serif" }}
-          className="mt-6 max-w-2xl text-[2.6rem] leading-[1.02] font-extrabold tracking-[-0.035em] text-foreground sm:mt-10 sm:text-[4rem] lg:mt-8 lg:text-[3.6rem] 2xl:text-[4.6rem]"
+          className="animate-in fade-in slide-in-from-bottom-4 mt-6 max-w-2xl duration-500 text-[2.6rem] leading-[1.02] font-extrabold tracking-[-0.035em] text-foreground sm:mt-10 sm:text-[4rem] lg:mt-8 lg:text-[3.6rem] 2xl:text-[4.6rem]"
         >
           {lead}{" "}
           {accent && (
@@ -108,13 +107,13 @@ export function AuthLanding({ onSuccess }: { onSuccess?: (u: SelfUser) => void }
               {accent}
             </span>
           )}
-        </motion.h1>
+        </h1>
         <p className="mt-3 max-w-lg text-[15px] text-muted-foreground sm:mt-4 sm:text-base">{site.description}</p>
       </section>
 
       {/* Login */}
       <section className="flex justify-center px-5 py-8 sm:px-10 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:items-center lg:border-l lg:px-14 lg:py-10">
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="w-full max-w-[460px]">
+        <div className="animate-in fade-in slide-in-from-bottom-3 w-full max-w-[460px] duration-500">
           <h2 className="mb-5 font-sans text-xl font-semibold tracking-normal">Log in to {site.name}</h2>
           <LoginForm onSuccess={onSuccess} />
           {features.registrationEnabled && (
@@ -122,10 +121,11 @@ export function AuthLanding({ onSuccess }: { onSuccess?: (u: SelfUser) => void }
               <Link href="/signup">Create new account</Link>
             </Button>
           )}
+          <InstallApp place="login" className="mt-4" />
           <div className="mt-6 flex justify-center opacity-80">
             <Logo name={site.name} className="text-base [&>span:first-child]:size-6" />
           </div>
-        </motion.div>
+        </div>
       </section>
 
       {/* Illustration (below the headline) */}

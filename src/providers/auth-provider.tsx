@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { ApiError, get, post, refreshNow, SUSPENDED_EVENT } from "@/lib/api";
+import { setReturning } from "@/lib/first-paint";
 import { getSocket, reconnectSocket } from "@/lib/socket";
 import type { SelfUser } from "@/lib/types";
 
@@ -64,6 +65,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Refresh the session every 10 min (access tokens live 15 min) so nothing silently degrades
   const loggedIn = !!data;
+  const known = data !== undefined; // undefined = still checking, or the server didn't answer
+  useEffect(() => { if (known) setReturning(loggedIn); }, [known, loggedIn]);
   useEffect(() => {
     if (!loggedIn) return;
     const t = setInterval(() => void refreshNow(), 10 * 60_000);

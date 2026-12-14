@@ -6,6 +6,7 @@ import { Suspense, useEffect, useState } from "react";
 import { FeedModeSwitch, useFeedMode } from "@/components/post/feed-mode-switch";
 import { toast } from "sonner";
 import { PostList } from "@/components/post/feed";
+import { InstallApp } from "@/components/app/install-app";
 import { SponsoredSidebar } from "@/components/ads/sponsored-card";
 import { FriendRow } from "@/components/friends/friend-card";
 import { useQuery } from "@tanstack/react-query";
@@ -65,8 +66,9 @@ function FeedViewInner() {
   return (
     <div className="mx-auto grid max-w-[1680px] gap-6 px-4 pt-3 pb-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:px-6 xl:grid-cols-[280px_minmax(0,1fr)_320px] 2xl:gap-8">
       <aside className="hidden lg:block">
-        <div className="sticky top-[4.25rem]">
+        <div className="sticky top-[4.25rem] space-y-4">
           <FeedModeSwitch vertical layoutId="feed-mode-side" />
+          <InstallApp place="feed" />
         </div>
       </aside>
 
