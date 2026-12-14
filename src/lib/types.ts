@@ -252,7 +252,7 @@ export interface PublicSettings {
   /** The AI assistant (admin → Settings → AI); missing on older APIs. */
   ai?: { enabled: boolean; perDay?: number; images?: boolean; maxImages?: number; voice?: boolean; anonCheck?: boolean };
   /** Android app + its install card (admin → Settings → Android app); missing on older APIs. */
-  app?: { apkUrl: string | null; latestVersionName?: string; showOnLogin?: boolean; showOnFeed?: boolean; showOnMenu?: boolean; installTitle?: string; installText?: string };
+  app?: { apkUrl: string | null; installUrl?: string | null; showOnLogin?: boolean; showOnFeed?: boolean; showOnMenu?: boolean; installTitle?: string; installText?: string };
 }
 
 // ── Direct messages ──

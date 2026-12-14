@@ -19,13 +19,13 @@ const SWITCH = { login: "showOnLogin", feed: "showOnFeed", menu: "showOnMenu" } 
 export function InstallApp({ place, className }: { place: keyof typeof SWITCH; className?: string }) {
   const { app } = useSettings();
   const [open, setOpen] = useState(false);
-  if (!app?.apkUrl || !app[SWITCH[place]]) return null;
+  // Its own link (admin → Install link); without one, the link the app updates from
+  const url = app?.installUrl || app?.apkUrl;
+  if (!app || !url || !app[SWITCH[place]]) return null;
 
-  const url = app.apkUrl;
   // A direct .apk link downloads in place; anything else is a page (e.g. the Expo build page) → new tab
   const link = /\.apk($|\?)/i.test(url) ? { href: url } : { href: url, target: "_blank", rel: "noopener noreferrer" };
   const title = app.installTitle || "Get the Android app";
-  const version = app.latestVersionName ? `Version ${app.latestVersionName}` : "";
   const card = cn("flex w-full items-center gap-3 rounded-2xl border bg-card p-3 text-left transition-colors hover:bg-accent", className);
   const inside = (
     <>
@@ -61,7 +61,7 @@ export function InstallApp({ place, className }: { place: keyof typeof SWITCH; c
           </DialogHeader>
           <QrCode key={url} text={url} />
           <p className="text-center text-xs text-muted-foreground">
-            {version && <>{version}. </>}Android may ask you to allow installs from your browser the first time.
+            Android may ask you to allow installs from your browser the first time.
           </p>
           <Button asChild variant="outline" className="[[data-device=ios]_&]:hidden"><a {...link}><Download /> Download on this computer</a></Button>
         </DialogContent>
