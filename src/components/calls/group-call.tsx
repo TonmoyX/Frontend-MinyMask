@@ -5,11 +5,11 @@ import { Maximize2, Mic, MicOff, Minimize2, MonitorOff, MonitorUp, Phone, PhoneO
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { UserAvatar } from "@/components/common/bits";
-import { get } from "@/lib/api";
 import { getSocket } from "@/lib/socket";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
 import { stopAllTones, tone, useCall } from "./call-provider";
+import { iceServers } from "./ice";
 import { canShareScreen, SpeakerButton, useCallAudio } from "./call-controls";
 
 /**
@@ -64,7 +64,6 @@ export function GroupCallProvider({ children }: { children: ReactNode }) {
   const activeRef = useRef<Active | null>(null);
   const local = useRef<MediaStream | null>(null);
   const peers = useRef(new Map<string, PeerConn>());
-  const iceServers = useRef<RTCIceServer[] | null>(null);
   const stopTone = useRef<() => void>(() => {});
   const startedAt = useRef(0);
   const localEl = useRef<HTMLVideoElement>(null);
@@ -77,18 +76,12 @@ export function GroupCallProvider({ children }: { children: ReactNode }) {
     if (a) getSocket().emit("gcall:signal", { callId: a.callId, to, data });
   };
 
-  const servers = async () => {
-    if (!iceServers.current) {
-      iceServers.current = (await get<{ iceServers: RTCIceServer[] }>("/calls/config").catch(() => ({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] }))).iceServers;
-    }
-    return iceServers.current;
-  };
-
   /** One RTCPeerConnection per other participant. */
   const connectTo = async (u: CallUser) => {
-    const existing = peers.current.get(u.id);
+    const config = { iceServers: await iceServers() };
+    const existing = peers.current.get(u.id); // looked up after the wait: two events can ask for the same person at once
     if (existing) return existing;
-    const pc = new RTCPeerConnection({ iceServers: await servers() });
+    const pc = new RTCPeerConnection(config);
     const stream = new MediaStream();
     const conn: PeerConn = { pc, stream, pendingIce: [] };
     peers.current.set(u.id, conn);

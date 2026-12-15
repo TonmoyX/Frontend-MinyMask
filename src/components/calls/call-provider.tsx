@@ -5,12 +5,12 @@ import { Maximize2, Mic, MicOff, Minimize2, MonitorOff, MonitorUp, Phone, PhoneO
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { UserAvatar } from "@/components/common/bits";
-import { get } from "@/lib/api";
 import { getChatPrefs, startRingVibration } from "@/lib/chat-prefs";
 import { getSocket } from "@/lib/socket";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
 import { canShareScreen, SpeakerButton, useCallAudio } from "./call-controls";
+import { iceServers } from "./ice";
 
 type Kind = "audio" | "video";
 type Phase = "idle" | "outgoing" | "incoming" | "connecting" | "active" | "ended";
@@ -180,8 +180,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
   };
 
   const createPc = async () => {
-    const { iceServers } = await get<{ iceServers: RTCIceServer[] }>("/calls/config").catch(() => ({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] }));
-    const conn = new RTCPeerConnection({ iceServers });
+    const conn = new RTCPeerConnection({ iceServers: await iceServers() });
     pc.current = conn;
     remote.current = new MediaStream();
     local.current?.getTracks().forEach((t) => conn.addTrack(t, local.current!));
@@ -225,6 +224,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
       audio.startFor(kind);
       setPhase("outgoing");
       startedAt.current = 0;
+      void iceServers();
       const media = await getMedia(kind);
       if (cancelled()) {
         media.getTracks().forEach((t) => t.stop());
@@ -379,6 +379,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
     const onIncoming = (p: { callId: string; conversationId: string; kind: Kind; from: Peer }) => {
       if (callRef.current) return; // server handles busy for the caller
       startedAt.current = 0;
+      void iceServers();
       updateCall({ callId: p.callId, conversationId: p.conversationId, peer: p.from, kind: p.kind, direction: "in" });
       audio.startFor(p.kind);
       setPhase("incoming");
