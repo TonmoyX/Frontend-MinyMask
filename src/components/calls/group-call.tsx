@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
 import { stopAllTones, tone, useCall } from "./call-provider";
 import { iceServers } from "./ice";
+import { preferVp8, SCREEN_CAPTURE } from "./video";
 import { canShareScreen, SpeakerButton, useCallAudio } from "./call-controls";
 
 /**
@@ -237,7 +238,7 @@ export function GroupCallProvider({ children }: { children: ReactNode }) {
     if (!canShareScreen() || !activeRef.current?.callId) return;
     let display: MediaStream;
     try {
-      display = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 15, max: 30 } }, audio: false });
+      display = await navigator.mediaDevices.getDisplayMedia(SCREEN_CAPTURE);
     } catch {
       return; // picker cancelled
     }
@@ -327,7 +328,7 @@ export function GroupCallProvider({ children }: { children: ReactNode }) {
       if (!conn) return;
       const { pc } = conn;
       if (data.type === "offer" && data.sdp) {
-        await pc.setRemoteDescription(data.sdp);
+        await pc.setRemoteDescription(preferVp8(data.sdp));
         for (const c of conn.pendingIce.splice(0)) await pc.addIceCandidate(c).catch(() => {});
         const answer = await pc.createAnswer();
         await pc.setLocalDescription(answer);

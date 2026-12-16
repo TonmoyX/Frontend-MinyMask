@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
 import { canShareScreen, SpeakerButton, useCallAudio } from "./call-controls";
 import { iceServers } from "./ice";
+import { preferVp8, SCREEN_CAPTURE } from "./video";
 
 type Kind = "audio" | "video";
 type Phase = "idle" | "outgoing" | "incoming" | "connecting" | "active" | "ended";
@@ -344,7 +345,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
     if (!conn || !canShareScreen()) return;
     let display: MediaStream;
     try {
-      display = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 15, max: 30 } }, audio: false });
+      display = await navigator.mediaDevices.getDisplayMedia(SCREEN_CAPTURE);
     } catch {
       return; // picker cancelled
     }
@@ -401,7 +402,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
       if (data.type === "screen") { setRemoteScreen(!!data.on); if (data.on) setRemoteVideo(true); return; }
       if (!conn) return;
       if (data.type === "offer" && data.sdp) {
-        await conn.setRemoteDescription(data.sdp);
+        await conn.setRemoteDescription(preferVp8(data.sdp));
         await flushIce();
         const answer = await conn.createAnswer();
         await conn.setLocalDescription(answer);
@@ -606,7 +607,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
                     className={cn(
                       "absolute z-10 rounded-2xl border-2 border-white/20 bg-black shadow-2xl",
                       sharing ? "object-contain" : "object-cover [transform:scaleX(-1)]",
-                      phase === "active" ? "top-4 right-4 h-44 w-32 cursor-grab active:cursor-grabbing sm:h-56 sm:w-40" : "inset-0 size-full rounded-none border-0 opacity-40",
+                      phase === "active" ? cn("top-4 right-4 cursor-grab active:cursor-grabbing", sharing ? "h-24 w-40 sm:h-36 sm:w-60" : "h-44 w-32 sm:h-56 sm:w-40") : "inset-0 size-full rounded-none border-0 opacity-40",
                     )}
                   />
                 )}
