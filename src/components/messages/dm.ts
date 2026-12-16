@@ -148,10 +148,10 @@ export function useDmRealtime(myId: string | undefined) {
       if (viewing && message.sender?.id !== myId && document.visibilityState === "visible") {
         void post(`/conversations/${conversationId}/read`).catch(() => {});
       }
-      if (!viewing && message.sender && message.sender.id !== myId && message.kind !== "system") {
+      if (!viewing && message.sender && message.sender.id !== myId && message.kind !== "system" && message.kind !== "call") {
         const conv = qc.getQueryData<Conversation>(dmKeys.conv(conversationId));
         if (conv?.muted) return;
-        if (message.kind !== "call") messageAlert(); // Settings → Chats: sound / vibration
+        messageAlert(); // Settings → Chats: sound / vibration
         if (!getChatPrefs().inApp) return;
         const body = message.kind === "heart" ? "❤️" : message.content || (message.media.length ? "Sent an attachment" : "");
         toast(message.sender.displayName, {
