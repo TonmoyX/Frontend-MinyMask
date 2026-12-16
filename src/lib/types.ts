@@ -250,7 +250,7 @@ export interface PublicSettings {
   };
   /** AI assistant (chat + anonymity check); absent on older servers */
   /** The AI assistant (admin → Settings → AI); missing on older APIs. */
-  ai?: { enabled: boolean; perDay?: number; images?: boolean; maxImages?: number; voice?: boolean; anonCheck?: boolean };
+  ai?: { enabled: boolean; perDay?: number; images?: boolean; maxImages?: number; voice?: boolean; anonCheck?: boolean; search?: boolean; createImages?: boolean };
   /** Android app + its install card (admin → Settings → Android app); missing on older APIs. */
   app?: { apkUrl: string | null; installUrl?: string | null; showOnLogin?: boolean; showOnFeed?: boolean; showOnMenu?: boolean; installTitle?: string; installText?: string };
 }

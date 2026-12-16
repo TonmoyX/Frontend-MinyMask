@@ -1,11 +1,14 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowDown, ArrowUp, Check, Copy, ImagePlus, Lock, Menu, Mic, Pencil, RefreshCw, Square, SquarePen, Wrench, X } from "lucide-react";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ArrowDown, ArrowUp, Check, Copy, Download, Globe, ImagePlus, Lock, Menu, Mic, Palette, Pencil, RefreshCw, Square, SquarePen, Wrench, X } from "lucide-react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Spinner } from "@/components/common/bits";
-import { getAiChat, getAiStatus, isAiMaintenance, sendAiMessage, transcribeVoice, type AiChat, type AiImage, type AiMessage, type AiStatus, type SendInput } from "@/lib/ai";
+import {
+  downloadAiPicture, getAiChat, getAiStatus, isAiMaintenance, sendAiMessage, transcribeVoice,
+  type AiChat, type AiImage, type AiMessage, type AiSource, type AiStatus, type AiTool, type AiWait, type SendInput,
+} from "@/lib/ai";
 import { errorMessage } from "@/lib/api";
 import { uploadMedia } from "@/lib/upload";
 import { cn } from "@/lib/utils";
@@ -19,6 +22,7 @@ type ChatData = { chat: AiChat; messages: AiMessage[] };
 const TMP_USER = "tmp-user";
 const TMP_REPLY = "tmp-reply";
 const MAX_RECORD_SEC = 120;
+const WAIT_TEXT: Record<AiWait, string> = { looking: "Looking at your picture…", searching: "Searching the web…", drawing: "Creating your picture…" };
 
 export function AiChatScreen({ chatId: initialId }: { chatId: string | null }) {
   const { user } = useAuth();
@@ -38,10 +42,10 @@ export function AiChatScreen({ chatId: initialId }: { chatId: string | null }) {
   const messages = useMemo(() => local ?? saved ?? [], [local, saved]);
   const title = (chatId && qc.getQueryData<ChatData>(["ai-chat", chatId])?.chat.title) || loaded.data?.chat.title;
   const [busy, setBusy] = useState(false);
-  const [looking, setLooking] = useState(false);
+  const [wait, setWait] = useState<AiWait | null>(null);
   const [error, setError] = useState<string | null>(null);
   // A message that couldn't be saved goes back into the box (the box remounts with it)
-  const [draft, setDraft] = useState({ text: "", n: 0 });
+  const [draft, setDraft] = useState<{ text: string; tool?: AiTool; n: number }>({ text: "", n: 0 });
   const [editing, setEditing] = useState<{ id: string; text: string } | null>(null);
   const stop = useRef<AbortController | null>(null);
   useEffect(() => () => stop.current?.abort(), []);
@@ -88,9 +92,14 @@ export function AiChatScreen({ chatId: initialId }: { chatId: string | null }) {
           if (userMessage) setLocal((cur) => cur?.map((m) => (m.id === TMP_USER ? { ...m, id: userMessage.id, images: userMessage.images } : m)) ?? cur);
           qc.setQueryData<ChatData>(["ai-chat", chat.id], (d) => d ?? { chat, messages: [] });
         },
-        onStatus: (st) => setLooking(st === "looking"),
+        onStatus: setWait,
+        onImages: (images) => {
+          setWait(null);
+          setLocal((cur) => cur?.map((m) => (m.id === TMP_REPLY ? { ...m, images } : m)) ?? cur);
+        },
+        onSources: (sources) => setLocal((cur) => cur?.map((m) => (m.id === TMP_REPLY ? { ...m, sources } : m)) ?? cur),
         onPiece: (piece) => {
-          setLooking(false);
+          setWait(null);
           setLocal((cur) => cur?.map((m) => (m.id === TMP_REPLY ? { ...m, content: m.content + piece } : m)) ?? cur);
         },
       }, ctrl.signal);
@@ -98,28 +107,28 @@ export function AiChatScreen({ chatId: initialId }: { chatId: string | null }) {
       setLocal((cur) => cur?.map((m) => (m.id === TMP_REPLY && res.assistantMessage ? { ...m, id: res.assistantMessage.id } : m)) ?? cur);
       if (res.title && id) qc.setQueryData<ChatData>(["ai-chat", id], (d) => (d ? { ...d, chat: { ...d.chat, title: res.title! } } : d));
     } catch (e) {
-      if (!ctrl.signal.aborted && !saved && mine) setDraft((d) => ({ text: mine.content, n: d.n + 1 })); // nothing was saved → back in the box
+      if (!ctrl.signal.aborted && !saved && mine) setDraft((d) => ({ text: mine.content, tool: input.mode === "send" ? input.tool : undefined, n: d.n + 1 })); // nothing was saved → back in the box
       if (ctrl.signal.aborted) { /* stopped by you */ }
       else if (isAiMaintenance(e)) qc.setQueryData<AiStatus>(["ai-status"], (st) => (st ? { ...st, maintenance: true, retryIn: st.retryIn || 30 } : st));
       else setError(errorMessage(e));
     } finally {
       // An empty reply (failed / stopped before any text) is dropped; the rest is now the saved chat
       setLocal((cur) => {
-        const next = (cur ?? []).filter((m) => !(m.id === TMP_REPLY && !m.content) && !(m.id === TMP_USER && !saved && !ctrl.signal.aborted));
+        const next = (cur ?? []).filter((m) => !(m.id === TMP_REPLY && !m.content && !m.images.length) && !(m.id === TMP_USER && !saved && !ctrl.signal.aborted));
         if (id) qc.setQueryData<ChatData>(["ai-chat", id], (d) => (d ? { ...d, messages: next } : d));
         return next;
       });
       setBusy(false);
-      setLooking(false);
+      setWait(null);
       stop.current = null;
       void qc.invalidateQueries({ queryKey: ["ai-chats"] });
       void qc.invalidateQueries({ queryKey: ["ai-status"] });
     }
   };
 
-  const send = (content: string, images: { id: string; preview: string }[]) => {
+  const send = (content: string, images: { id: string; preview: string }[], tool?: AiTool) => {
     const mine: AiMessage = { id: TMP_USER, role: "user", content, images: images.map((i) => ({ id: i.id, url: i.preview })), createdAt: new Date().toISOString() };
-    void run({ mode: "send", chatId: chatId ?? undefined, content, images: images.map((i) => i.id) }, messages, mine);
+    void run({ mode: "send", chatId: chatId ?? undefined, content, images: images.map((i) => i.id), tool }, messages, mine);
   };
   const saveEdit = (m: AiMessage, text: string) => {
     const at = messages.findIndex((x) => x.id === m.id);
@@ -179,7 +188,7 @@ export function AiChatScreen({ chatId: initialId }: { chatId: string | null }) {
                   key={m.id}
                   m={m}
                   streaming={busy && m.id === TMP_REPLY}
-                  looking={looking && m.id === TMP_REPLY}
+                  wait={m.id === TMP_REPLY ? wait : null}
                   canRegenerate={!busy && !out && m.id === lastReply?.id}
                   onRegenerate={regenerate}
                 />
@@ -217,7 +226,7 @@ export function AiChatScreen({ chatId: initialId }: { chatId: string | null }) {
           ) : out ? (
             <p className="py-3 text-center text-sm text-muted-foreground">You&apos;ve used today&apos;s {status.data?.perDay} AI requests — come back tomorrow.</p>
           ) : (
-            <Composer key={draft.n} initialText={draft.text} status={status.data} busy={busy} onSend={send} onStop={() => stop.current?.abort()} />
+            <Composer key={draft.n} initialText={draft.text} initialTool={draft.tool} status={status.data} busy={busy} onSend={send} onStop={() => stop.current?.abort()} />
           )}
           <p className="mt-2 text-center text-[11px] text-muted-foreground">MinyMask AI can make mistakes. Check important info.</p>
         </div>
@@ -236,7 +245,7 @@ function Welcome({ name }: { name: string }) {
         <p className="mx-auto mt-5 flex max-w-sm items-start gap-2 text-left text-xs leading-relaxed text-muted-foreground">
           <Lock className="mt-0.5 size-3.5 shrink-0" />
           <span>
-            Only what you type (and pictures you add) goes to the AI service — never your name or account. The AI can&apos;t see
+            Only what you type (and pictures you add) goes to the AI, search and picture services — never your name or account. The AI can&apos;t see
             anyone&apos;s posts or who wrote an anonymous post. Your chats are saved privately to your account so only you can see
             them, and deleting a chat removes it for good.
           </span>
@@ -308,13 +317,54 @@ function UserMessage({ m, editing, canEdit, onEdit, onCancel, onSave }: {
   );
 }
 
-function AssistantMessage({ m, streaming, looking, canRegenerate, onRegenerate }: { m: AiMessage; streaming: boolean; looking: boolean; canRegenerate: boolean; onRegenerate: () => void }) {
+/** A picture the AI made, in its own shape, with a download button. */
+function MadePicture({ img }: { img: AiImage }) {
+  const [saving, setSaving] = useState(false);
+  const save = () => {
+    setSaving(true);
+    downloadAiPicture(img.id).catch((e) => toast.error(errorMessage(e))).finally(() => setSaving(false));
+  };
+  return (
+    <div className="relative w-fit max-w-full overflow-hidden rounded-2xl border bg-muted">
+      <a href={img.url} target="_blank" rel="noopener noreferrer" aria-label="Open picture">
+        {/* eslint-disable-next-line @next/next/no-img-element -- picture from our storage */}
+        <img src={img.url} alt="Picture made by MinyMask AI" className="block max-h-[26rem] min-h-40 w-auto max-w-full" />
+      </a>
+      <button type="button" onClick={save} disabled={saving} className="absolute bottom-2 right-2 grid size-9 place-items-center rounded-full bg-black/60 text-white hover:bg-black/80" aria-label="Download picture" title="Download">
+        {saving ? <Spinner className="size-4" /> : <Download className="size-4" />}
+      </button>
+    </div>
+  );
+}
+
+/** The web pages a reply was based on. */
+function Sources({ items }: { items: AiSource[] }) {
+  return (
+    <div className="mt-3">
+      <p className="mb-1.5 text-xs font-medium text-muted-foreground">Sources</p>
+      <div className="flex flex-wrap gap-1.5">
+        {items.map((s) => (
+          <a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer nofollow" title={s.title} className="inline-flex max-w-64 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs hover:bg-accent">
+            <Globe className="size-3.5 shrink-0 text-muted-foreground" />
+            <span className="truncate">{s.title}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function AssistantMessage({ m, streaming, wait, canRegenerate, onRegenerate }: { m: AiMessage; streaming: boolean; wait: AiWait | null; canRegenerate: boolean; onRegenerate: () => void }) {
   return (
     <div className="group flex gap-3">
       <AiMark className="mt-0.5 size-7 text-[11px]" />
       <div className="min-w-0 flex-1">
-        {m.content ? <Markdown text={m.content} /> : looking ? <p className="animate-pulse py-1 text-sm text-muted-foreground">Looking at your picture…</p> : streaming ? <TypingDots /> : null}
-        {streaming && m.content && <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse rounded-sm bg-foreground/70 align-middle" />}
+        {m.images.map((img) => <div key={img.id} className="mb-2"><MadePicture img={img} /></div>)}
+        {m.content && <Markdown text={m.content} />}
+        {streaming && wait === "drawing" && <div className="mt-1 grid aspect-square w-64 max-w-full animate-pulse place-items-center rounded-2xl border bg-muted"><Palette className="size-8 text-muted-foreground" /></div>}
+        {streaming && wait ? <p role="status" className="animate-pulse py-1 text-sm text-muted-foreground">{WAIT_TEXT[wait]}</p> : streaming && !m.content ? <TypingDots /> : null}
+        {!!m.sources?.length && <Sources items={m.sources} />}
+        {streaming && m.content && !wait && <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse rounded-sm bg-foreground/70 align-middle" />}
         {!streaming && m.content && (
           <div className="mt-1 flex gap-0.5 text-muted-foreground">
             <CopyButton text={m.content} />
@@ -357,17 +407,23 @@ function MaintenanceNotice() {
   );
 }
 
-function Composer({ initialText = "", status, busy, onSend, onStop }: {
-  initialText?: string; status?: AiStatus; busy: boolean; onSend: (text: string, images: { id: string; preview: string }[]) => void; onStop: () => void;
+function Composer({ initialText = "", initialTool, status, busy, onSend, onStop }: {
+  initialText?: string; initialTool?: AiTool; status?: AiStatus; busy: boolean; onSend: (text: string, images: { id: string; preview: string }[], tool?: AiTool) => void; onStop: () => void;
 }) {
   const [text, setText] = useState(initialText);
   const [files, setFiles] = useState<Attachment[]>([]);
+  const [picked, setPicked] = useState<AiTool | undefined>(initialTool);
   const [drag, setDrag] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
   const maxImages = status?.maxImages ?? 4;
   const imagesOn = status?.images !== false;
   const uploading = files.some((f) => !f.mediaId && !f.error);
+  // "Create image" makes a new picture from words, so it's off while a picture is attached
+  const noPicturesLeft = status?.picturesLeft === 0;
+  const canCreate = !!status?.createImages && !files.length && !noPicturesLeft;
+  const tool = (picked === "image" && canCreate) || (picked === "search" && status?.search) ? picked : undefined;
+  const toggle = (t: AiTool) => { setPicked(tool === t ? undefined : t); box.current?.focus(); };
 
   const addFiles = (list: FileList | File[]) => {
     if (!imagesOn) return;
@@ -390,7 +446,8 @@ function Composer({ initialText = "", status, busy, onSend, onStop }: {
   const submit = () => {
     const ready = files.filter((f) => f.mediaId);
     if (busy || uploading || (!text.trim() && !ready.length)) return;
-    onSend(text.trim(), ready.map((f) => ({ id: f.mediaId!, preview: f.preview })));
+    onSend(text.trim(), ready.map((f) => ({ id: f.mediaId!, preview: f.preview })), tool);
+    setPicked(undefined);
     setText("");
     setFiles([]);
   };
@@ -422,7 +479,7 @@ function Composer({ initialText = "", status, busy, onSend, onStop }: {
         onPaste={(e) => { if (e.clipboardData.files.length) { e.preventDefault(); addFiles(e.clipboardData.files); } }}
         onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit(); } }}
         rows={1}
-        placeholder="Message MinyMask AI"
+        placeholder={tool === "image" ? "Describe the picture you want" : tool === "search" ? "What should I look up?" : "Message MinyMask AI"}
         aria-label="Message MinyMask AI"
         className="max-h-52 min-h-[28px] w-full resize-none bg-transparent px-2 py-1.5 text-[15px] outline-none field-sizing-content"
       />
@@ -436,6 +493,17 @@ function Composer({ initialText = "", status, busy, onSend, onStop }: {
           </>
         )}
         {status?.voice !== false && <VoiceButton onText={(t) => { setText((cur) => (cur ? `${cur.trimEnd()} ${t}` : t)); box.current?.focus(); }} />}
+        {status?.createImages && (
+          <ToolPill
+            icon={<Palette className="size-5" />}
+            label="Create image"
+            on={tool === "image"}
+            disabled={!canCreate}
+            hint={noPicturesLeft ? `You've made today's ${status.picturesPerDay} pictures. More tomorrow.` : files.length ? "Remove the attached pictures first" : "Create a picture from your words"}
+            onClick={() => toggle("image")}
+          />
+        )}
+        {status?.search && <ToolPill icon={<Globe className="size-5" />} label="Search" on={tool === "search"} hint="Look it up on the web" onClick={() => toggle("search")} />}
         <div className="flex-1" />
         {busy ? (
           <button type="button" onClick={onStop} className="grid size-9 place-items-center rounded-full bg-foreground text-background" aria-label="Stop" title="Stop">
@@ -448,6 +516,28 @@ function Composer({ initialText = "", status, busy, onSend, onStop }: {
         )}
       </div>
     </div>
+  );
+}
+
+/** A switch beside the message box: an icon with its name (on phones the name only shows while it's on). */
+function ToolPill({ icon, label, on, disabled, hint, onClick }: { icon: ReactNode; label: string; on: boolean; disabled?: boolean; hint: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-pressed={on}
+      aria-label={label}
+      title={hint}
+      className={cn(
+        "flex h-9 items-center gap-1.5 rounded-full px-2 text-sm font-medium disabled:opacity-40",
+        "sm:pr-3",
+        on ? "bg-primary/10 pr-3 text-primary" : "text-muted-foreground hover:bg-accent hover:text-foreground",
+      )}
+    >
+      {icon}
+      <span className={cn("whitespace-nowrap", !on && "hidden sm:inline")}>{label}</span>
+    </button>
   );
 }
 
