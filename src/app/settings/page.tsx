@@ -364,7 +364,7 @@ function ChatsTab({ user }: { user: SelfUser }) {
         </div>
       </Section>
       {ai?.autoReply && (
-        <Section title="AI reply when you're away" desc="When someone messages you and you aren't using MinyMask, the AI answers for you in your style. Everyone sees “AI reply” on it.">
+        <Section title="AI reply when you're away" desc="When someone messages you and you aren't using MinyMask, the AI answers for you in your style. It carries a small ✨ that says “AI reply”.">
           <label className="flex items-center justify-between gap-4">
             <span className="text-sm">Let the AI answer for me</span>
             <Switch checked={!!user.aiAutoReply} disabled={chat.isPending} onCheckedChange={(v) => chat.mutate({ aiAutoReply: v })} />

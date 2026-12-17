@@ -156,7 +156,7 @@ export function useDmRealtime(myId: string | undefined) {
         if (!getChatPrefs().inApp) return;
         const body = message.kind === "heart" ? "❤️" : message.content || (message.media.length ? "Sent an attachment" : "");
         toast(message.sender.displayName, {
-          description: (message.autoReply ? "AI reply: " : "") + (body.length > 80 ? `${body.slice(0, 80)}…` : body),
+          description: (message.autoReply ? "✨ " : "") + (body.length > 80 ? `${body.slice(0, 80)}…` : body),
           action: { label: "Reply", onClick: () => router.push(`/messages/${conversationId}`) },
         });
       }

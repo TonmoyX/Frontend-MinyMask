@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { BellOff, Check, CheckCheck, Pin, PinOff, Plus, Search, Settings2, Trash2, BellRing, Users } from "lucide-react";
+import { BellOff, Check, CheckCheck, Pin, PinOff, Plus, Search, Settings2, Sparkles, Trash2, BellRing, Users } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -56,7 +56,7 @@ function Row({ c, active, myId }: { c: Conversation; active: boolean; myId?: str
                   </span>
                 ) : lm ? (
                   <>
-                    {lm.autoReply && <span className={active ? "" : "text-primary"}>AI reply: </span>}
+                    {lm.autoReply && <Sparkles className={cn("mr-1 inline size-3.5 align-[-2px]", !active && "text-primary")} aria-label="AI reply" />}
                     {mine && !lm.autoReply && <span className={active ? "" : "text-foreground/80"}>{lm.anonymous ? "You (anonymous): " : "You: "}</span>}
                     {!mine && lm.anonymous && <span className={active ? "" : "text-anon"}>Anonymous: </span>}
                     {lm.preview}

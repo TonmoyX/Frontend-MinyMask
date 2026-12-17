@@ -58,8 +58,8 @@ export default function PrivacyPage() {
         <h2>AI features</h2>
         <ul>
           <li><b>MinyMask AI:</b> what you write to the assistant, and pictures you attach, are sent to our AI provider (Groq) to write the answer. Pictures it makes for you are created by Cloudflare. We don&apos;t add your name or username.</li>
-          <li><b>AI reply when you&apos;re away:</b> off unless you turn it on. Then the recent messages of a one-to-one chat, from both people, are sent to Groq to write an answer for you. Other chats are never used, and we don&apos;t add names or usernames.</li>
-          <li>If you write to someone who turned this on, your messages in that chat can be used this way. Every answer is marked <b>AI reply</b>, so you always know when it wasn&apos;t written by the person.</li>
+          <li><b>AI reply when you&apos;re away:</b> off unless you turn it on. Then the recent messages of a one-to-one chat, from both people, are sent to Cloudflare, or to Groq when that isn&apos;t available, to write an answer for you. Other chats are never used, and we don&apos;t add names or usernames.</li>
+          <li>If you write to someone who turned this on, your messages in that chat can be used this way. Every answer carries a small ✨ next to the time (tap it to see <b>AI reply</b>), so you always know when it wasn&apos;t written by the person.</li>
         </ul>
       </section>
       <section>

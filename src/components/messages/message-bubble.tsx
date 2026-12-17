@@ -113,8 +113,21 @@ export function MessageBubble(p: Props) {
     </div>
   );
 
+  // Small, but always there: the other person must be able to tell that nobody typed this
+  const aiNote = mine ? "the AI wrote this while you were away" : "written by AI while they were away";
   const meta = (onMedia = false) => (
     <span className={cn("inline-flex items-center gap-1 text-[11px] leading-none whitespace-nowrap", onMedia ? "rounded-full bg-black/45 px-1.5 py-1 text-white" : mine ? "text-white/75" : "text-muted-foreground")}>
+      {m.autoReply && (
+        <button
+          type="button"
+          onClick={(e) => { e.stopPropagation(); toast.info(`AI reply: ${aiNote}`); }}
+          className={cn("-m-1.5 cursor-help p-1.5", !onMedia && !mine && "text-primary")}
+          title={`AI reply: ${aiNote}`}
+          aria-label="AI reply"
+        >
+          <Sparkles className="size-3" />
+        </button>
+      )}
       {m.editedAt && <span>edited</span>}
       {time}
       {mine && <Ticks r={p.receipt} onMedia={onMedia} />}
@@ -174,12 +187,6 @@ export function MessageBubble(p: Props) {
                   {p.showName && m.sender && <div className={cn("mb-0.5 text-[13px] font-semibold", nameColor(m.sender.id))}>{m.sender.displayName}</div>}
                   {p.showName && !mine && !m.sender && m.anonymous && <div className="mb-0.5 flex items-center gap-1 text-[13px] font-semibold text-anon"><VenetianMask className="size-3.5" /> Anonymous</div>}
                   {mine && m.anonymous && <div className="mb-0.5 flex items-center gap-1 text-[11px] font-medium text-white/80"><VenetianMask className="size-3" /> Sent anonymously</div>}
-
-                  {m.autoReply && (
-                    <div className={cn("mb-0.5 flex items-center gap-1 text-[11px] font-semibold", mine ? "text-white/85" : "text-primary")} title={mine ? "The AI wrote this while you were away" : "Written by AI while they were away"}>
-                      <Sparkles className="size-3" /> AI reply
-                    </div>
-                  )}
 
                   {m.forwardedFrom && (
                     <div className={cn("mb-1 text-[13px]", mine ? "text-white/85" : "text-primary")}>
@@ -277,10 +284,11 @@ export function MessageBubble(p: Props) {
                       <Linkified text={m.content} />
                       {/* invisible spacer reserves room so the time never overlaps the last line (Telegram trick) */}
                       <span
-                        className={cn("invisible inline-block", m.editedAt ? (mine ? "w-[104px]" : "w-[84px]") : mine ? "w-[62px]" : "w-[42px]")}
+                        className="invisible inline-block"
+                        style={{ width: (mine ? 62 : 42) + (m.editedAt ? 42 : 0) + (m.autoReply ? 16 : 0) }}
                         aria-hidden
                       >.</span>
-                      <span className={cn("absolute -bottom-0.5 leading-none", m.media.length > 0 ? "right-2" : "right-0")}>{meta()}</span>
+                      <span className={cn("absolute -bottom-0.5 flex leading-none", m.media.length > 0 ? "right-2" : "right-0")}>{meta()}</span>
                     </div>
                   )}
                   {link && !linkOnly && <div className="-mx-1 mb-0.5"><LinkPreview link={link} mine={mine} /></div>}

@@ -17,7 +17,7 @@ const FAQ: [string, string][] = [
   ["How long do stories last?", "24 hours. You can see who viewed your story and delete it any time."],
   ["How do I lock my profile?", "Go to your profile, tap ⋯ → Lock profile (or Settings → Privacy). Only your friends will see your posts, photos and friends list."],
   ["What happens when I delete something?", "Deleting a post or comment removes it permanently. Unsending a message removes it for everyone; a copy is kept for 90 days for safety investigations only. “Delete for me” on a message only hides it for you."],
-  ["Can the AI answer my messages when I'm away?", "Yes, if you turn it on in Settings → Chats. When someone messages you one to one and you aren't using MinyMask, the AI answers in your style after a short wait. Its messages are always marked “AI reply”. You can turn it off for everyone or for one chat at any time."],
+  ["Can the AI answer my messages when I'm away?", "Yes, if you turn it on in Settings → Chats. When someone messages you one to one and you aren't using MinyMask, the AI answers in your style after a short wait. Its messages always carry a small ✨ next to the time; tap it to see “AI reply”. You can turn it off for everyone or for one chat at any time."],
   ["How do I report a problem?", "For posts, comments or messages, use their ⋯ menu → Report. For anything else, press ⌘B (Ctrl+B) or choose “Report a problem” in your account menu."],
 ];
 
