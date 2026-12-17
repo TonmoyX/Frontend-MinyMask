@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { Ban, BellOff, Camera, LogOut, Pencil, Trash2, UserPlus } from "lucide-react";
+import { Ban, BellOff, Camera, LogOut, Pencil, Sparkles, Trash2, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -17,6 +17,7 @@ import { Switch } from "@/components/ui/switch";
 import { del, errorMessage, patch, post } from "@/lib/api";
 import type { Conversation } from "@/lib/types";
 import { pickedFileError, uploadMedia } from "@/lib/upload";
+import { useAuth } from "@/providers/auth-provider";
 import { useSettings } from "@/providers/settings-provider";
 import { ConversationAvatar } from "./chat-avatar";
 import { conversationName, dmKeys } from "./dm";
@@ -31,7 +32,8 @@ export function ConversationInfo({ c, open, onOpenChange }: { c: Conversation; o
   const [adding, setAdding] = useState(false);
   const [confirm, setConfirm] = useState<Confirm>(null);
   const other = !c.isGroup ? c.participants[0] : undefined;
-  const { limits } = useSettings();
+  const { limits, ai } = useSettings();
+  const { user } = useAuth();
   const photoInput = useRef<HTMLInputElement>(null);
   const [photoBusy, setPhotoBusy] = useState<number | null>(null); // upload progress %
 
@@ -124,6 +126,16 @@ export function ConversationInfo({ c, open, onOpenChange }: { c: Conversation; o
               <span className="flex items-center gap-3"><BellOff className="size-5" /> Mute messages</span>
               <Switch checked={c.muted} onCheckedChange={(v) => run(() => patch(`/conversations/${c.id}`, { muted: v }))} />
             </label>
+
+            {!c.isGroup && ai?.autoReply && user?.aiAutoReply && (
+              <label className="flex items-center justify-between gap-3 py-2 text-[15px]">
+                <span className="flex items-center gap-3">
+                  <Sparkles className="size-5 shrink-0" />
+                  <span>AI reply when I&apos;m away<span className="block text-xs text-muted-foreground">Only for this chat</span></span>
+                </span>
+                <Switch checked={!c.aiReplyOff} onCheckedChange={(v) => run(() => patch(`/conversations/${c.id}`, { aiReplyOff: !v }))} />
+              </label>
+            )}
 
             {c.isGroup && (
               <form className="flex gap-2 py-2" onSubmit={(e) => { e.preventDefault(); run(() => patch(`/conversations/${c.id}`, { title: title.trim() || null }), "Group renamed"); }}>

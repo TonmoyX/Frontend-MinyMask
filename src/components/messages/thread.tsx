@@ -17,6 +17,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { ApiError, del, errorMessage, get, patch, post, put } from "@/lib/api";
 import type { ChatMessage, Conversation, MessagePage } from "@/lib/types";
 import type { UploadedMedia } from "@/lib/upload";
+import { useAppActive } from "@/lib/app-active";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
 import { ConversationAvatar } from "./chat-avatar";
@@ -152,15 +153,16 @@ export function Thread({ id }: { id: string }) {
   };
 
   // ── read receipts ──
+  const here = useAppActive();
   useEffect(() => {
-    if (!c || !newest || newest.pending) return;
-    if (newest.sender?.id === myId && c.unreadCount === 0) return;
+    if (!c || !newest || newest.pending || !here) return; // left open in a hidden or unattended tab: not seen yet
+    if (newest.sender?.id === myId && !newest.autoReply && c.unreadCount === 0) return;
     const t = setTimeout(() => {
       post(`/conversations/${id}/read`).catch(() => {});
       patchConversation(qc, id, (x) => ({ ...x, unreadCount: 0 }));
     }, 300);
     return () => clearTimeout(t);
-  }, [id, newest?.id, c?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [id, newest?.id, c?.id, here]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── jump to a message (loads older pages until found) ──
   const jumpTo = async (mid: string) => {
@@ -455,7 +457,7 @@ export function Thread({ id }: { id: string }) {
             }
             const same = (a?: ChatMessage, b?: ChatMessage) =>
               // Anonymous messages never group (two in a row may be from different people)
-              !!a && !!b && a.kind !== "system" && b.kind !== "system" && !!a.sender && a.sender.id === b.sender?.id && !!a.anonymous === !!b.anonymous &&
+              !!a && !!b && a.kind !== "system" && b.kind !== "system" && !!a.sender && a.sender.id === b.sender?.id && !!a.anonymous === !!b.anonymous && !!a.autoReply === !!b.autoReply &&
               sameDay(a.createdAt, b.createdAt) && Math.abs(new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()) < GROUP_GAP;
             const withPrev = same(prev, m) && !newDay;
             const withNext = same(m, next);

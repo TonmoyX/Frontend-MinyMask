@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { format } from "date-fns";
-import { AlertCircle, Check, CheckCheck, ChevronDown, Clock3, Copy, Flag, Forward, Pencil, Phone, PhoneIncoming, PhoneMissed, PhoneOutgoing, Pin, PinOff, Reply, Trash2, VenetianMask, Video } from "lucide-react";
+import { AlertCircle, Check, CheckCheck, ChevronDown, Clock3, Copy, Flag, Forward, Pencil, Phone, PhoneIncoming, PhoneMissed, PhoneOutgoing, Pin, PinOff, Reply, Sparkles, Trash2, VenetianMask, Video } from "lucide-react";
 import { VoicePlayer, formatDuration } from "./voice";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
@@ -70,11 +70,11 @@ export function MessageBubble(p: Props) {
   const gone = m.unsent || m.removed;
   const isCall = m.kind === "call" && !!m.call;
   const isVoice = m.media.length === 1 && m.media[0].type === "audio";
-  const bigEmoji = !gone && !isCall && !m.storyRef && m.media.length === 0 && (m.kind === "heart" ? ["❤️"] : emojiOnly(m.content));
+  const bigEmoji = !gone && !isCall && !m.autoReply && !m.storyRef && m.media.length === 0 && (m.kind === "heart" ? ["❤️"] : emojiOnly(m.content));
   const last = pos === "last" || pos === "single";
   // Shared post/profile links get a rich preview card; a bare link shows as the card alone
   const link = !gone && !isCall && m.kind !== "heart" && m.content ? firstInternalLink(m.content) : null;
-  const linkOnly = !!link && m.content.trim() === link.raw && m.media.length === 0 && !m.storyRef && !m.replyTo && !m.forwardedFrom;
+  const linkOnly = !!link && !m.autoReply && m.content.trim() === link.raw && m.media.length === 0 && !m.storyRef && !m.replyTo && !m.forwardedFrom;
   const time = format(new Date(m.createdAt), "HH:mm");
 
   const react = (e: string | null) => {
@@ -175,6 +175,12 @@ export function MessageBubble(p: Props) {
                   {p.showName && !mine && !m.sender && m.anonymous && <div className="mb-0.5 flex items-center gap-1 text-[13px] font-semibold text-anon"><VenetianMask className="size-3.5" /> Anonymous</div>}
                   {mine && m.anonymous && <div className="mb-0.5 flex items-center gap-1 text-[11px] font-medium text-white/80"><VenetianMask className="size-3" /> Sent anonymously</div>}
 
+                  {m.autoReply && (
+                    <div className={cn("mb-0.5 flex items-center gap-1 text-[11px] font-semibold", mine ? "text-white/85" : "text-primary")} title={mine ? "The AI wrote this while you were away" : "Written by AI while they were away"}>
+                      <Sparkles className="size-3" /> AI reply
+                    </div>
+                  )}
+
                   {m.forwardedFrom && (
                     <div className={cn("mb-1 text-[13px]", mine ? "text-white/85" : "text-primary")}>
                       <Forward className="mr-1 inline size-3.5" />Forwarded from <b className="font-semibold">{m.forwardedFrom.name}</b>
@@ -267,14 +273,14 @@ export function MessageBubble(p: Props) {
                   )}
 
                   {m.content && !isCall && (
-                    <div className={cn("text-[15px] leading-[1.35] break-words whitespace-pre-wrap", m.media.length > 0 && "px-2 pt-1.5 pb-0.5")}>
+                    <div className={cn("relative text-[15px] leading-[1.35] break-words whitespace-pre-wrap", m.media.length > 0 && "px-2 pt-1.5 pb-0.5")}>
                       <Linkified text={m.content} />
                       {/* invisible spacer reserves room so the time never overlaps the last line (Telegram trick) */}
                       <span
                         className={cn("invisible inline-block", m.editedAt ? (mine ? "w-[104px]" : "w-[84px]") : mine ? "w-[62px]" : "w-[42px]")}
                         aria-hidden
                       >.</span>
-                      <span className="float-right -mb-1 ml-2 translate-y-1.5">{meta()}</span>
+                      <span className={cn("absolute -bottom-0.5 leading-none", m.media.length > 0 ? "right-2" : "right-0")}>{meta()}</span>
                     </div>
                   )}
                   {link && !linkOnly && <div className="-mx-1 mb-0.5"><LinkPreview link={link} mine={mine} /></div>}

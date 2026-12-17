@@ -56,7 +56,8 @@ function Row({ c, active, myId }: { c: Conversation; active: boolean; myId?: str
                   </span>
                 ) : lm ? (
                   <>
-                    {mine && <span className={active ? "" : "text-foreground/80"}>{lm.anonymous ? "You (anonymous): " : "You: "}</span>}
+                    {lm.autoReply && <span className={active ? "" : "text-primary"}>AI reply: </span>}
+                    {mine && !lm.autoReply && <span className={active ? "" : "text-foreground/80"}>{lm.anonymous ? "You (anonymous): " : "You: "}</span>}
                     {!mine && lm.anonymous && <span className={active ? "" : "text-anon"}>Anonymous: </span>}
                     {lm.preview}
                   </>

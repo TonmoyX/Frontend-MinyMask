@@ -7,6 +7,7 @@ import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { getChatPrefs, messageAlert } from "@/lib/chat-prefs";
 import { post } from "@/lib/api";
+import { isAppActive } from "@/lib/app-active";
 import { getSocket } from "@/lib/socket";
 import type { ChatMessage, Conversation, MessagePage } from "@/lib/types";
 
@@ -145,7 +146,7 @@ export function useDmRealtime(myId: string | undefined) {
       appendMessage(qc, conversationId, message, message.sender?.id === myId ? clientId : null);
       refreshLists();
       const viewing = pathRef.current === `/messages/${conversationId}`;
-      if (viewing && message.sender?.id !== myId && document.visibilityState === "visible") {
+      if (viewing && message.sender?.id !== myId && isAppActive()) {
         void post(`/conversations/${conversationId}/read`).catch(() => {});
       }
       if (!viewing && message.sender && message.sender.id !== myId && message.kind !== "system" && message.kind !== "call") {
@@ -155,7 +156,7 @@ export function useDmRealtime(myId: string | undefined) {
         if (!getChatPrefs().inApp) return;
         const body = message.kind === "heart" ? "❤️" : message.content || (message.media.length ? "Sent an attachment" : "");
         toast(message.sender.displayName, {
-          description: body.length > 80 ? `${body.slice(0, 80)}…` : body,
+          description: (message.autoReply ? "AI reply: " : "") + (body.length > 80 ? `${body.slice(0, 80)}…` : body),
           action: { label: "Reply", onClick: () => router.push(`/messages/${conversationId}`) },
         });
       }

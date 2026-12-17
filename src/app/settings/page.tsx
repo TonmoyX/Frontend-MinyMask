@@ -328,13 +328,14 @@ function DeleteAccountSection() {
 }
 
 function ChatsTab({ user }: { user: SelfUser }) {
+  const { ai } = useSettings();
   const qc = useQueryClient();
   const prefs = useChatPrefs();
   const [vibrateOk, setVibrateOk] = useState(false);
   useEffect(() => { const t = setTimeout(() => setVibrateOk(canVibrate()), 0); return () => clearTimeout(t); }, []);
   const chat = useMutation({
-    mutationFn: (body: { readReceipts?: boolean; messagePrivacy?: "everyone" | "friends" }) => put<{ user: SelfUser }>("/users/me", body),
-    onSuccess: ({ user: u }) => { qc.setQueryData(["me"], u); toast.success("Chat privacy updated"); },
+    mutationFn: (body: { readReceipts?: boolean; messagePrivacy?: "everyone" | "friends"; aiAutoReply?: boolean }) => put<{ user: SelfUser }>("/users/me", body),
+    onSuccess: ({ user: u }, body) => { qc.setQueryData(["me"], u); toast.success(body.aiAutoReply === undefined ? "Chat privacy updated" : body.aiAutoReply ? "AI reply is on" : "AI reply is off"); },
     onError: (e) => toast.error(errorMessage(e)),
   });
   const row = (label: string, hint: string, checked: boolean, onChange: (v: boolean) => void, disabled = false) => (
@@ -362,6 +363,20 @@ function ChatsTab({ user }: { user: SelfUser }) {
           {row("Vibration", "Vibrate while a call is ringing" + noVibe, prefs.callVibrate && vibrateOk, (v) => setChatPrefs({ callVibrate: v }), !vibrateOk)}
         </div>
       </Section>
+      {ai?.autoReply && (
+        <Section title="AI reply when you're away" desc="When someone messages you and you aren't using MinyMask, the AI answers for you in your style. Everyone sees “AI reply” on it.">
+          <label className="flex items-center justify-between gap-4">
+            <span className="text-sm">Let the AI answer for me</span>
+            <Switch checked={!!user.aiAutoReply} disabled={chat.isPending} onCheckedChange={(v) => chat.mutate({ aiAutoReply: v })} />
+          </label>
+          <ul className="mt-3 list-disc space-y-1 pl-4 text-xs text-muted-foreground">
+            <li>One-to-one chats only, never groups or message requests. You can turn it off for a single chat in its details.</li>
+            <li>It stops as soon as you read or answer the chat, and after a few replies in a row.</li>
+            <li>It reads the recent messages of that one chat, which go to our AI provider to write the answer.</li>
+            <li>It can make mistakes. It is told never to promise anything or share private details for you.</li>
+          </ul>
+        </Section>
+      )}
       <Section title="Read receipts" desc="Let people see when you've read their messages. If you turn this off, you won't see their read receipts either.">
         <label className="flex items-center justify-between gap-4">
           <span className="text-sm">Send read receipts</span>
