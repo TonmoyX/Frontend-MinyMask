@@ -27,7 +27,7 @@ const ICON = {
   tag: { Icon: Tag, solid: "#8b5cf6", cls: "text-sky-500 bg-sky-500/10", text: "tagged you in a post" },
 };
 
-/** Activity on YOUR anonymous posts reads as "…your anonymous post" (visible only to you). */
+/** Activity on YOUR anonymous posts and comments reads as "…your anonymous post" (visible only to you). */
 const ANON_TEXT: Partial<Record<string, string>> = {
   like: "liked your anonymous post",
   comment: "commented on your anonymous post",
@@ -94,7 +94,8 @@ export default function NotificationsPage() {
         {items.map((n, i) => {
           const meta = ICON[n.type] ?? ICON.system;
           const who = n.actorAnon ? "Anonymous" : n.actor?.displayName;
-          const what = n.message ?? (n.onAnonymousPost ? ANON_TEXT[n.type] ?? meta.text : meta.text);
+          const hidden = n.onAnonymousPost || n.onAnonymousComment;
+          const what = n.message ?? (hidden ? ANON_TEXT[n.type] ?? meta.text : meta.text);
           // Phones: flat rows like the app — big avatar with a coloured type badge, tinted while unread
           const phone = (
             <div className={cn("flex gap-3 px-3.5 py-2.5 active:bg-accent sm:hidden", !n.read && "bg-primary/[0.06]")}>
@@ -109,7 +110,7 @@ export default function NotificationsPage() {
                 {n.postExcerpt && <p className="mt-0.5 truncate text-[13px] text-muted-foreground">“{n.postExcerpt}”</p>}
                 <p className="mt-0.5 flex items-center gap-1.5 text-xs font-semibold">
                   <TimeAgo date={n.createdAt} className={n.read ? "font-semibold" : "font-semibold text-primary"} />
-                  {n.onAnonymousPost && <span className="inline-flex items-center gap-1 font-normal text-anon"><VenetianMask className="size-3" /> your anonymous post</span>}
+                  {hidden && <span className="inline-flex items-center gap-1 font-normal text-anon"><VenetianMask className="size-3" /> your anonymous {n.onAnonymousComment ? "comment" : "post"}</span>}
                 </p>
               </div>
               {!n.read && <span className="size-2.5 shrink-0 self-center rounded-full bg-primary" />}
@@ -136,9 +137,9 @@ export default function NotificationsPage() {
                       {n.actor.displayName}
                     </span>
                   )}{" "}
-                  {n.message ?? (n.onAnonymousPost ? ANON_TEXT[n.type] ?? meta.text : meta.text)}
+                  {what}
                 </p>
-                {n.onAnonymousPost && (
+                {hidden && (
                   <span className="mt-1 inline-flex items-center gap-1 rounded-md bg-anon/10 px-1.5 py-0.5 text-[11px] font-medium text-anon">
                     <VenetianMask className="size-3" /> Only you can see this
                   </span>

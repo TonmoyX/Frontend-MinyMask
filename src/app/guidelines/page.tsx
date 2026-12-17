@@ -27,7 +27,7 @@ export default function GuidelinesPage() {
       <section>
         <h2>Anonymity is a privilege</h2>
         <p>
-          Posting anonymously is for speaking freely — not for hurting people. Anonymous posts follow exactly the same rules.
+          Posting anonymously is for speaking freely — not for hurting people. Anonymous posts and comments follow exactly the same rules.
           Abuse is reported, reviewed by moderators and actioned: content can be removed and accounts banned.
         </p>
       </section>
@@ -35,8 +35,8 @@ export default function GuidelinesPage() {
       <section id="anonymity">
         <h2>How anonymity works</h2>
         <ol>
-          <li>Anonymous posts are stored with <code>author: null</code> — no name is attached to the post.</li>
-          <li>Your link to the post is AES-256 encrypted in a separate, restricted store.</li>
+          <li>Anonymous posts and comments are stored with <code>author: null</code> — no name is attached to them.</li>
+          <li>Your link to them is AES-256 encrypted in a separate, restricted store.</li>
           <li>Other users and moderators can&apos;t unmask you. Administrators can during an investigation (written reason + two-factor authentication), and it&apos;s permanently audit-logged — see the <a href="/privacy#admin-access">Privacy Policy</a>.</li>
           <li>Photo metadata (GPS location, device) is stripped in your browser before upload.</li>
           <li>Only you can see your own anonymous posts on your profile, and notifications about them are visible only to you.</li>

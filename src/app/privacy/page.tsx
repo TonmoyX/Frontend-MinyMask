@@ -9,13 +9,13 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <DocPage title="Privacy Policy" updated="November 2026" intro="MinyMask is built so you can speak as yourself — or as no one. This page explains exactly what that means.">
+    <DocPage title="Privacy Policy" updated="December 2026" intro="MinyMask is built so you can speak as yourself — or as no one. This page explains exactly what that means.">
       <section id="anonymity">
-        <h2>How anonymous posting works</h2>
+        <h2>How anonymous posts and comments work</h2>
         <ul>
-          <li>Anonymous posts are stored with <b>no author</b>. A database rule makes it impossible to attach an author to them.</li>
-          <li>The only link between you and an anonymous post is encrypted (AES-256-GCM) and kept in a separate, restricted store.</li>
-          <li>Anonymous posts never appear on your profile, in your photos, in notifications, or in any public API response.</li>
+          <li>Anonymous posts and comments are stored with <b>no author</b>. A database rule makes it impossible to attach an author to them.</li>
+          <li>The only link between you and an anonymous post or comment is encrypted (AES-256-GCM) and kept in a separate, restricted store.</li>
+          <li>Your name never appears on them: not on the post or comment, not in the notifications other people get, and not in any public API response.</li>
           <li>Photo location and device data (EXIF) is removed in your browser before upload.</li>
           <li>Anonymous means <b>other users and moderators</b> can&apos;t see it&apos;s you. Administrators can: see <a href="#admin-access">Administrator access</a> below.</li>
         </ul>
@@ -24,7 +24,7 @@ export default function PrivacyPage() {
         <h2>Administrator access</h2>
         <p>To keep people safe and meet legal obligations, MinyMask administrators can investigate an account. During an investigation an administrator can:</p>
         <ul>
-          <li>See who wrote any anonymous post, including <b>every anonymous post written by the account under investigation</b>.</li>
+          <li>See who wrote any anonymous post or comment, including <b>every anonymous post written by the account under investigation</b>.</li>
           <li>Read that account&apos;s <b>direct messages and group chats</b>, including messages deleted or edited in the last 90 days.</li>
         </ul>
         <p>Safeguards:</p>

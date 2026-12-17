@@ -166,7 +166,7 @@ export function MobileTabBar() {
   const pathname = usePathname();
   const counts = useNavCounts();
   const hidden = useHideOnScroll();
-  if (!user || pathname.startsWith("/messages") || pathname.startsWith("/ai")) return null;
+  if (!user || pathname.startsWith("/messages") || pathname.startsWith("/ai") || pathname.startsWith("/post/")) return null; // these pages keep their own box at the bottom
   const overVideo = pathname.startsWith("/reels");
 
   const tab = (href: string, label: string, icon: (active: boolean) => ReactNode, badge?: number) => {

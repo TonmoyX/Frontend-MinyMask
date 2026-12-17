@@ -40,6 +40,7 @@ export default function PostPage() {
           <CommentsPanel
             postId={data.id}
             anonAuthor={data.visibility === "anonymous" && data.isOwner}
+            anonPolicy={data.community?.anonPolicy}
             className="flex-1"
             header={<div className="border-b pb-1"><PostCard post={data} variant="embedded" /></div>}
           />

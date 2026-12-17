@@ -13,7 +13,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { del, errorMessage, get, post } from "@/lib/api";
 import { getSocket } from "@/lib/socket";
-import type { Comment } from "@/lib/types";
+import type { AnonPolicy, Comment } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
 import { useSettings } from "@/providers/settings-provider";
@@ -67,13 +67,13 @@ function CommentItem({ node, postId, depth, onReply }: { node: Node; postId: str
 
   const replies = countAll(node);
   const mine = !!user && (!!node.isMine || user.id === node.author?.id);
-  const anonAuthor = !!node.isPostAuthor && !node.isRemoved;
+  const anon = (!!node.isPostAuthor || !!node.isAnonymous) && !node.isRemoved;
   const size = depth === 0 ? "size-9" : "size-7";
 
   return (
     <motion.div layout initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}>
       <div className="group/c flex gap-2">
-        {anonAuthor ? (
+        {anon ? (
           <AnonAvatar className={cn(size, "shrink-0")} />
         ) : node.author ? (
           <Link href={`/profile/${node.author.username}`} className="shrink-0">
@@ -85,13 +85,15 @@ function CommentItem({ node, postId, depth, onReply }: { node: Node; postId: str
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1">
             <div className="relative max-w-full min-w-0 rounded-2xl bg-black/[0.05] px-3 py-2 dark:bg-white/[0.08]">
-              {anonAuthor ? (
+              {anon ? (
                 <>
                   <div className="flex flex-wrap items-center gap-1">
                     <span className="text-[13px] font-semibold text-anon">Anonymous</span>
-                    <span className="inline-flex items-center gap-0.5 rounded-md bg-anon/15 px-1.5 py-px text-[11px] font-semibold text-anon">
-                      <VenetianMask className="size-3" /> Author
-                    </span>
+                    {node.isPostAuthor && (
+                      <span className="inline-flex items-center gap-0.5 rounded-md bg-anon/15 px-1.5 py-px text-[11px] font-semibold text-anon">
+                        <VenetianMask className="size-3" /> Author
+                      </span>
+                    )}
                   </div>
                   <p className="text-[15px] leading-snug break-words whitespace-pre-wrap">{node.content}</p>
                 </>
@@ -159,15 +161,27 @@ function CommentItem({ node, postId, depth, onReply }: { node: Node; postId: str
   );
 }
 
-/** Bottom-pinned composer: "Comment as Name" · emoji · send. */
-function CommentComposer({ postId, replyTo, onCancelReply, anonAuthor = false }: { postId: string; replyTo: Comment | null; onCancelReply: () => void; anonAuthor?: boolean }) {
+/** Bottom-pinned composer: who you comment as (your name or Anonymous) · text · emoji · send. */
+function CommentComposer({ postId, replyTo, onCancelReply, anonAuthor = false, anonPolicy }: { postId: string; replyTo: Comment | null; onCancelReply: () => void; anonAuthor?: boolean; anonPolicy?: AnonPolicy }) {
   const { user } = useAuth();
   const { limits, features } = useSettings();
   const qc = useQueryClient();
   const [text, setText] = useState("");
-  // On your own anonymous post you reply as "Anonymous · Author" by default (replying as yourself would reveal you)
-  const [asAnon, setAsAnon] = useState(true);
-  const anon = anonAuthor && asAnon;
+  // Your name by default; on your own anonymous post "Anonymous · Author" (replying as yourself would reveal you)
+  // (null = not chosen yet, so the default follows anonAuthor even when that arrives after the first render)
+  const [pick, setAsAnon] = useState<boolean | null>(null);
+  // Same rules as anonymous posts. The author of an anonymous post can always stay anonymous on it.
+  const anonReason = anonAuthor
+    ? null
+    : anonPolicy === "off"
+      ? "This community doesn't allow anonymous comments"
+      : !features.anonymousPostingEnabled
+        ? "Turned off by the admins"
+        : user && !user.canPostAnonymously
+          ? `Unlocks ${new Date(user.anonAvailableAt).toLocaleString()} — accounts must be ${limits.anonAccountAgeHours}h old`
+          : null;
+  const anon = (pick ?? anonAuthor) && !anonReason;
+  const anonLabel = anonAuthor ? "Anonymous · Author" : "Anonymous";
   const ta = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -190,7 +204,7 @@ function CommentComposer({ postId, replyTo, onCancelReply, anonAuthor = false }:
       post<{ comment: Comment }>(`/posts/${postId}/comments`, {
         content: text,
         parentId: replyTo?.parentId ? replyTo.parentId : (replyTo?.id ?? null),
-        ...(anon ? { asPostAuthor: true } : {}),
+        ...(anon ? (anonAuthor ? { asPostAuthor: true } : { anonymous: true }) : {}),
       }),
     onSuccess: ({ comment }) => {
       // Our copy carries isMine; it replaces the live broadcast copy if that arrived first
@@ -218,32 +232,31 @@ function CommentComposer({ postId, replyTo, onCancelReply, anonAuthor = false }:
     <div className="flex gap-2 px-3 py-3 sm:px-4">
       {anon ? <AnonAvatar className="mt-0.5 size-9 shrink-0" /> : <UserAvatar src={user.avatarUrl} name={user.displayName} className="mt-0.5 size-9 shrink-0 text-[10px]" />}
       <div className="min-w-0 flex-1 rounded-2xl bg-black/[0.05] dark:bg-white/[0.08]">
-        {anonAuthor && (
-          <div className="flex items-center gap-1.5 px-3 pt-2 text-xs text-muted-foreground">
-            Commenting as
-            <DropdownMenu>
-              <DropdownMenuTrigger className={cn("inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-semibold", anon ? "bg-anon/15 text-anon" : "bg-muted text-foreground")}>
-                {anon ? <><VenetianMask className="size-3.5" /> Anonymous · Author</> : <><UserRound className="size-3.5" /> {user.displayName}</>}
-                <ChevronDown className="size-3" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-64">
-                <DropdownMenuItem onClick={() => setAsAnon(true)} className="items-start gap-2.5 py-2">
-                  <VenetianMask className="mt-0.5 text-anon" />
-                  <span className="flex-1"><span className="block font-medium">Anonymous · Author</span><span className="block text-xs text-muted-foreground">Nobody can tell it&apos;s you</span></span>
-                  {anon && <Check className="mt-0.5 text-primary" />}
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setAsAnon(false)} className="items-start gap-2.5 py-2">
-                  <UserRound className="mt-0.5" />
-                  <span className="flex-1"><span className="block font-medium">{user.displayName}</span><span className="block text-xs text-muted-foreground">Shows your name — people may guess you wrote the post</span></span>
-                  {!anon && <Check className="mt-0.5 text-primary" />}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        )}
+        <div className="flex items-center gap-1.5 px-3 pt-2 text-xs text-muted-foreground">
+          <span className="shrink-0">Commenting as</span>
+          <DropdownMenu>
+            <DropdownMenuTrigger className={cn("inline-flex min-w-0 items-center gap-1 rounded-md px-1.5 py-0.5 font-semibold", anon ? "bg-anon/15 text-anon" : "bg-muted text-foreground")} aria-label="Choose who you comment as">
+              {anon ? <VenetianMask className="size-3.5 shrink-0" /> : <UserRound className="size-3.5 shrink-0" />}
+              <span className="truncate">{anon ? anonLabel : user.displayName}</span>
+              <ChevronDown className="size-3 shrink-0" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-64">
+              <DropdownMenuItem onClick={() => setAsAnon(true)} disabled={!!anonReason} className="items-start gap-2.5 py-2">
+                <VenetianMask className="mt-0.5 text-anon" />
+                <span className="flex-1"><span className="block font-medium">{anonLabel}</span><span className="block text-xs text-muted-foreground">{anonReason ?? "Other people can't see it's you"}</span></span>
+                {anon && <Check className="mt-0.5 text-primary" />}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setAsAnon(false)} className="items-start gap-2.5 py-2">
+                <UserRound className="mt-0.5" />
+                <span className="min-w-0 flex-1"><span className="block truncate font-medium">{user.displayName}</span><span className="block text-xs text-muted-foreground">{anonAuthor ? "Shows your name — people may guess you wrote the post" : "Shows your name and photo"}</span></span>
+                {!anon && <Check className="mt-0.5 text-primary" />}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
         {replyTo && (
           <div className="flex items-center gap-1 px-3 pt-2 text-xs text-muted-foreground">
-            Replying to <b className="font-semibold text-foreground">{replyTo.author?.displayName ?? (replyTo.isPostAuthor ? "Anonymous" : "")}</b>
+            Replying to <b className="font-semibold text-foreground">{replyTo.author?.displayName ?? "Anonymous"}</b>
             <button onClick={onCancelReply} className="ml-auto rounded-full p-0.5 hover:bg-accent" aria-label="Cancel reply"><X className="size-3.5" /></button>
           </div>
         )}
@@ -259,7 +272,7 @@ function CommentComposer({ postId, replyTo, onCancelReply, anonAuthor = false }:
             if (e.key === "Escape" && replyTo) onCancelReply();
           }}
           enterKeyHint="send"
-          placeholder={replyTo ? `Reply to ${replyTo.author?.displayName.split(" ")[0] ?? (replyTo.isPostAuthor ? "Anonymous" : "")}…` : anon ? "Comment as Anonymous…" : `Comment as ${user.displayName}`}
+          placeholder={replyTo ? `Reply to ${replyTo.author?.displayName.split(" ")[0] ?? "Anonymous"}…` : anon ? "Comment as Anonymous…" : `Comment as ${user.displayName}`}
           aria-label="Write a comment"
           className="block max-h-36 min-h-11 min-w-0 flex-1 resize-none bg-transparent py-3 pl-4 text-[15px] leading-5 outline-none placeholder:text-muted-foreground"
         />
@@ -299,8 +312,11 @@ function CommentComposer({ postId, replyTo, onCancelReply, anonAuthor = false }:
  * Facebook-style comments panel: scrollable [header (the post) + comments], composer pinned at the bottom.
  * Used by the post modal and the post page.
  */
-/** `anonAuthor`: you are the author of this anonymous post → you may reply as "Anonymous · Author". */
-export function CommentsPanel({ postId, header, className, anonAuthor = false }: { postId: string; header?: ReactNode; className?: string; anonAuthor?: boolean }) {
+/**
+ * `anonAuthor`: you are the author of this anonymous post → anonymous replies show "Anonymous · Author".
+ * `anonPolicy`: the post's community rule; "off" = no anonymous comments there.
+ */
+export function CommentsPanel({ postId, header, className, anonAuthor = false, anonPolicy }: { postId: string; header?: ReactNode; className?: string; anonAuthor?: boolean; anonPolicy?: AnonPolicy }) {
   const qc = useQueryClient();
   const [sort, setSort] = useState<Sort>("relevant");
   const [replyTo, setReplyTo] = useState<Comment | null>(null);
@@ -372,7 +388,7 @@ export function CommentsPanel({ postId, header, className, anonAuthor = false }:
         </div>
       </div>
       <div className="shrink-0 border-t bg-card">
-        <CommentComposer postId={postId} replyTo={replyTo} onCancelReply={() => setReplyTo(null)} anonAuthor={anonAuthor} />
+        <CommentComposer postId={postId} replyTo={replyTo} onCancelReply={() => setReplyTo(null)} anonAuthor={anonAuthor} anonPolicy={anonPolicy} />
       </div>
     </div>
   );

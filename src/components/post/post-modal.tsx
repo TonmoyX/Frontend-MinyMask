@@ -39,6 +39,7 @@ export function PostModal({ post, open, onOpenChange }: { post: Post; open: bool
         <CommentsPanel
           postId={p.id}
           anonAuthor={p.visibility === "anonymous" && p.isOwner}
+          anonPolicy={p.community?.anonPolicy}
           className="flex-1"
           header={
             <div className="border-b pb-1">

@@ -108,7 +108,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
       <Navbar />
       {/* The navbar stays put; pulling down at the top makes only the page sink a little.
           Phones: room at the bottom so the tab bar never covers content (chats have no tab bar). */}
-      <main className={cn("flex-1", user && !fullScreen && "max-sm:pb-[calc(76px+env(safe-area-inset-bottom))]")}>
+      <main className={cn("flex-1", user && !fullScreen && !pathname.startsWith("/post/") && "max-sm:pb-[calc(76px+env(safe-area-inset-bottom))]")}>
         <ElasticPull disabled={fullScreen}>{children}</ElasticPull>
       </main>
       <MobileTabBar />
