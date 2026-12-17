@@ -3,10 +3,10 @@
 import { useSyncExternalStore } from "react";
 
 /**
- * Is the person really here? True while the tab is visible and there was some input in the last few minutes. Used so
+ * Is the person really here? True while the tab is visible and there was some input in the last minute. Used so
  * an open but unattended chat doesn't count as "seen", and so the AI can answer for someone who walked away.
  */
-const IDLE_MS = 5 * 60_000;
+const IDLE_MS = 60_000;
 let active = true;
 let lastInput = 0;
 let started = false;
@@ -25,7 +25,7 @@ function start() {
   const input = () => { lastInput = Date.now(); if (!active) check(); };
   for (const e of ["pointerdown", "pointermove", "keydown", "wheel", "touchstart"]) window.addEventListener(e, input, { passive: true, capture: true });
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") lastInput = Date.now(); check(); });
-  setInterval(check, 15_000);
+  setInterval(check, 5_000);
   check();
 }
 
