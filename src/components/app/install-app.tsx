@@ -23,8 +23,9 @@ export function InstallApp({ place, className }: { place: keyof typeof SWITCH; c
   const url = app?.installUrl || app?.apkUrl;
   if (!app || !url || !app[SWITCH[place]]) return null;
 
-  // A direct .apk link downloads in place; anything else is a page (e.g. the Expo build page) → new tab
-  const link = /\.apk($|\?)/i.test(url) ? { href: url } : { href: url, target: "_blank", rel: "noopener noreferrer" };
+  // A direct .apk link downloads in place; anything else is a page (the Play Store) → new tab
+  const apk = /\.apk($|\?)/i.test(url);
+  const link = apk ? { href: url } : { href: url, target: "_blank", rel: "noopener noreferrer" };
   const title = app.installTitle || "Get the Android app";
   const card = cn("flex w-full items-center gap-3 rounded-2xl border bg-card p-3 text-left transition-colors hover:bg-accent", className);
   const inside = (
@@ -56,14 +57,16 @@ export function InstallApp({ place, className }: { place: keyof typeof SWITCH; c
             <DialogTitle>{title}</DialogTitle>
             <DialogDescription>
               <span className="hidden [[data-device=ios]_&]:inline">This app is for Android phones; it can&apos;t be installed on an iPhone or iPad. </span>
-              Scan this code with an Android phone&apos;s camera, then open the downloaded file to install.
+              {apk ? "Scan this code with an Android phone's camera, then open the downloaded file to install." : "Scan this code with an Android phone's camera to open the app's page and install it."}
             </DialogDescription>
           </DialogHeader>
           <QrCode key={url} text={url} />
-          <p className="text-center text-xs text-muted-foreground">
-            Android may ask you to allow installs from your browser the first time.
-          </p>
-          <Button asChild variant="outline" className="[[data-device=ios]_&]:hidden"><a {...link}><Download /> Download on this computer</a></Button>
+          {apk && (
+            <p className="text-center text-xs text-muted-foreground">
+              Android may ask you to allow installs from your browser the first time.
+            </p>
+          )}
+          <Button asChild variant="outline" className="[[data-device=ios]_&]:hidden"><a {...link}>{apk ? <><Download /> Download on this computer</> : "Open the app's page"}</a></Button>
         </DialogContent>
       </Dialog>
     </>
