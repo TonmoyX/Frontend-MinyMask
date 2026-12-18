@@ -62,6 +62,14 @@ export default function PrivacyPage() {
           <li>If you write to someone who turned this on, your messages in that chat can be used this way. Every answer carries a small ✨ next to the time (tap it to see <b>AI reply</b>), so you always know when it wasn&apos;t written by the person.</li>
         </ul>
       </section>
+      <section id="notifications">
+        <h2>Phone notifications</h2>
+        <ul>
+          <li>The Android app gets its notifications through Expo and Google&apos;s Firebase Cloud Messaging. For that, we and they keep a token that identifies the app on your phone. We delete ours when you log out.</li>
+          <li>For messages, likes and comments we only send a signal that something is waiting, and which chat it&apos;s in. The app then gets the text from our own server, so the content never passes through Google or Expo.</li>
+          <li>So that your phone can ring at once, a call also carries the caller&apos;s name and photo, or the group&apos;s name.</li>
+        </ul>
+      </section>
       <section>
         <h2>Calls</h2>
         <p>Voice and video calls connect your browser directly to the other person (peer-to-peer). Our servers only help the two devices find each other; call audio and video are not recorded or stored.</p>
