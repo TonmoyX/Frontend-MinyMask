@@ -38,7 +38,7 @@ export default function PrivacyPage() {
       <section>
         <h2>What we store</h2>
         <ul>
-          <li><b>Account:</b> name, username, email, password (hashed with bcrypt), date of birth and gender (both private).</li>
+          <li><b>Account:</b> name, username, email, password (hashed with bcrypt), and, only if you add them on your profile, your date of birth and gender. Gender is never shown to other people; your birthday is shown only if you choose to.</li>
           <li><b>Content you create:</b> posts, comments, messages, stories, photos, videos, voice posts and voice messages. A voice post is published as you recorded it: posting it anonymously hides your name, not your voice. Messages are stored on our servers (they are not end-to-end encrypted).</li>
           <li><b>Security:</b> active sessions and a hashed fingerprint of devices you sign in from, used to alert you about new sign-ins. IP addresses are stored only as one-way hashes.</li>
         </ul>

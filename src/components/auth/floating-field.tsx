@@ -11,10 +11,10 @@ const label =
   "pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-[15px] text-muted-foreground transition-all duration-150 " +
   "peer-focus:top-4 peer-focus:text-xs peer-[:not(:placeholder-shown)]:top-4 peer-[:not(:placeholder-shown)]:text-xs";
 
-type InputProps = Omit<ComponentProps<"input">, "placeholder"> & { label: string; error?: string | null };
+type InputProps = Omit<ComponentProps<"input">, "placeholder"> & { label: string; error?: string | null; inputClassName?: string };
 
 /** Input whose label sits inside the box and floats up on focus / when filled. */
-export function FloatingInput({ label: text, error, className, type = "text", ...props }: InputProps) {
+export function FloatingInput({ label: text, error, className, inputClassName, type = "text", ...props }: InputProps) {
   const id = useId();
   const [visible, setVisible] = useState(false);
   const isPassword = type === "password";
@@ -25,9 +25,10 @@ export function FloatingInput({ label: text, error, className, type = "text", ..
           id={id}
           {...props}
           type={isPassword && visible ? "text" : type}
+          data-secret={isPassword ? "" : undefined /* the log-in character looks away (auth-stage) */}
           placeholder=" "
           aria-invalid={error ? true : undefined}
-          className={cn(box, isPassword && "pr-12")}
+          className={cn(box, isPassword && "pr-12", inputClassName)}
         />
         <label htmlFor={id} className={label}>{text}</label>
         {isPassword && (

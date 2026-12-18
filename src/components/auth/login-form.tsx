@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { errorMessage, post } from "@/lib/api";
 import type { SelfUser } from "@/lib/types";
 import { useAuth } from "@/providers/auth-provider";
+import { useOops } from "./auth-stage";
 import { FloatingInput } from "./floating-field";
 
 type LoginRes = { mfaRequired: true; challenge: string } | { mfaRequired: false; user: SelfUser } | { mfaRequired: false; user: null; suspended: true };
@@ -18,6 +19,7 @@ const never = () => () => {};
 /** Email/username + password login with a TOTP step when 2FA is on. */
 export function LoginForm({ onSuccess }: { onSuccess?: (u: SelfUser) => void }) {
   const { setUser, setSuspended } = useAuth();
+  const oops = useOops();
   // The browser keeps these two values (read on submit), not React: the form is in the page's HTML, and React would wipe
   // what was typed or autofilled before it loaded. `sent` refills them when coming back from the 2FA step.
   const idRef = useRef<HTMLInputElement>(null);
@@ -53,13 +55,14 @@ export function LoginForm({ onSuccess }: { onSuccess?: (u: SelfUser) => void }) 
         else done(r.user);
       }
     } catch (err) {
+      oops();
       setError(errorMessage(err));
     } finally {
       setBusy(false);
     }
   };
 
-  const pill = "h-12 w-full rounded-full text-base font-semibold";
+  const pill = "h-13 w-full rounded-full text-base font-semibold transition-transform active:scale-[0.98]";
 
   if (challenge) {
     return (
@@ -91,11 +94,11 @@ export function LoginForm({ onSuccess }: { onSuccess?: (u: SelfUser) => void }) 
       <FloatingInput label="Email address or username" autoComplete="username" autoFocus ref={idRef} defaultValue={sent?.identifier} required />
       <FloatingInput label="Password" type="password" autoComplete="current-password" ref={pwRef} defaultValue={sent?.password} required />
       {error && <p role="alert" className="px-1 text-sm text-destructive">{error}</p>}
-      <div className="pt-2">
-        <Button type={ready ? "submit" : "button"} className={pill} disabled={busy}>{busy && <Spinner />} Log in</Button>
+      <div className="flex justify-end px-1">
+        <Link href="/forgot-password" className="py-1 text-sm font-medium text-muted-foreground hover:text-foreground hover:underline">Forgot your password?</Link>
       </div>
-      <div className="pt-3 text-center">
-        <Link href="/forgot-password" className="text-[15px] font-medium hover:underline">Forgotten password?</Link>
+      <div className="pt-1">
+        <Button type={ready ? "submit" : "button"} className={pill} disabled={busy}>{busy && <Spinner />} Log in</Button>
       </div>
     </form>
   );

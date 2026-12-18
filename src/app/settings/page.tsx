@@ -10,6 +10,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Spinner, TimeAgo, UserAvatar } from "@/components/common/bits";
+import { FloatingSelect } from "@/components/auth/floating-field";
 import { FieldError } from "@/components/layout/auth-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,7 +18,7 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
-import { del, errorMessage, get, post, put } from "@/lib/api";
+import { ApiError, del, errorMessage, get, post, put } from "@/lib/api";
 import type { BirthdayDisplay, SelfUser, Session } from "@/lib/types";
 import { formatBirthday } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
@@ -166,53 +167,117 @@ function ProfileTab({ user }: { user: SelfUser }) {
         </form>
       </Section>
 
-      <BirthdaySection user={user} />
+      <PersonalSection user={user} />
       <VerificationSection displayName={user.displayName} />
     </div>
   );
 }
 
-/** How your birthday appears on your profile: hidden, day + month, or the full date. */
-function BirthdaySection({ user }: { user: SelfUser }) {
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"].map((m, i) => ({ value: String(i + 1), label: m }));
+const GENDERS = [
+  { value: "", label: "Not set" },
+  { value: "female", label: "Female" },
+  { value: "male", label: "Male" },
+  { value: "custom", label: "Custom" },
+  { value: "prefer_not_say", label: "Prefer not to say" },
+];
+const YEARS = Array.from({ length: 108 }, (_, i) => String(new Date().getFullYear() - 13 - i)).map((y) => ({ value: y, label: y }));
+
+/** Birthday and gender (both optional, asked here instead of at sign-up), and how much of the birthday others see. */
+function PersonalSection({ user }: { user: SelfUser }) {
   const qc = useQueryClient();
   const current: BirthdayDisplay = user.birthdayDisplay ?? "hidden";
-  const save = useMutation({
-    mutationFn: (v: BirthdayDisplay) => put<{ user: SelfUser }>("/users/me", { birthdayDisplay: v }),
-    onSuccess: ({ user: u }) => {
-      qc.setQueryData(["me"], u);
-      qc.invalidateQueries({ queryKey: ["profile"] });
-      toast.success(u.birthdayDisplay === "hidden" ? "Birthday hidden from your profile" : "Birthday updated on your profile");
-    },
-    onError: (e) => toast.error(errorMessage(e)),
-  });
-
   const parts = user.birthDate?.slice(0, 10).split("-").map(Number);
   const dob = parts && parts.length === 3 ? { year: parts[0], month: parts[1], day: parts[2] } : null;
+  const [b, setB] = useState({ day: dob ? String(dob.day) : "", month: dob ? String(dob.month) : "", year: dob ? String(dob.year) : "" });
+  const [gender, setGender] = useState(user.gender ?? "");
+  const [error, setError] = useState<string | null>(null);
+
+  const save = useMutation({
+    mutationFn: (body: Partial<Pick<SelfUser, "birthDate" | "gender" | "birthdayDisplay">>) => put<{ user: SelfUser }>("/users/me", body),
+    onSuccess: ({ user: u }, body) => {
+      qc.setQueryData(["me"], u);
+      qc.invalidateQueries({ queryKey: ["profile"] });
+      if (body.birthDate === null) setB({ day: "", month: "", year: "" });
+      toast.success("Saved");
+    },
+    onError: (e) => {
+      const detail = e instanceof ApiError && Array.isArray(e.details) ? (e.details as { message: string }[])[0]?.message : null;
+      setError(detail ?? errorMessage(e));
+    },
+  });
+
+  const days = Array.from({ length: b.month ? new Date(Number(b.year) || 2000, Number(b.month), 0).getDate() : 31 }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }));
+  const change = (k: keyof typeof b) => (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const next = { ...b, [k]: e.target.value };
+    const max = next.month ? new Date(Number(next.year) || 2000, Number(next.month), 0).getDate() : 31;
+    if (Number(next.day) > max) next.day = String(max); // 31 → 30 when the month changes
+    setB(next);
+    setError(null);
+  };
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const filled = [b.day, b.month, b.year].filter(Boolean).length;
+    if (filled > 0 && filled < 3) return setError("Choose the day, month and year");
+    setError(null);
+    save.mutate({
+      gender: gender || null,
+      ...(filled ? { birthDate: `${b.year}-${b.month.padStart(2, "0")}-${b.day.padStart(2, "0")}` } : {}),
+    });
+  };
 
   return (
-    <Section title="Birthday on your profile" desc="Choose how much of your birthday other people see in your Intro.">
-      {!dob ? (
-        <p className="text-sm text-muted-foreground">You haven&apos;t added a birthday.</p>
-      ) : (
-        <div role="radiogroup" className="grid gap-2 sm:grid-cols-3">
-          {([
-            ["hidden", "Don't show", "Only you know it"],
-            ["day_month", "Day and month", formatBirthday({ day: dob.day, month: dob.month })],
-            ["full", "Full date", formatBirthday(dob)],
-          ] as const).map(([v, label, hint]) => (
-            <button
-              key={v}
-              type="button"
-              role="radio"
-              aria-checked={current === v}
-              disabled={save.isPending}
-              onClick={() => save.mutate(v)}
-              className={`rounded-xl border-2 p-3 text-left transition-colors ${current === v ? "border-primary bg-primary/5" : "border-transparent bg-muted/50 hover:border-border"}`}
-            >
-              <span className="flex items-center gap-1.5 text-sm font-semibold"><Cake className="size-4 text-muted-foreground" /> {label}</span>
-              <span className="block text-xs text-muted-foreground">{hint}</span>
-            </button>
-          ))}
+    <Section title="Birthday and gender" desc="Both are optional. Your gender is never shown to other people.">
+      <form onSubmit={submit} className="space-y-4" id="personal" style={{ scrollMarginTop: 120 }}>
+        <div className="space-y-1.5">
+          <Label className="flex items-center gap-1.5"><Cake className="size-4 text-muted-foreground" /> Birthday</Label>
+          <div className="grid grid-cols-3 gap-2 sm:gap-3">
+            <FloatingSelect aria-label="Day" placeholder="Day" options={days} value={b.day} onChange={change("day")} />
+            <FloatingSelect aria-label="Month" placeholder="Month" options={MONTHS} value={b.month} onChange={change("month")} />
+            <FloatingSelect aria-label="Year" placeholder="Year" options={YEARS} value={b.year} onChange={change("year")} />
+          </div>
+        </div>
+        <fieldset className="space-y-1.5">
+          <legend className="text-sm font-medium">Gender</legend>
+          <div className="flex flex-wrap gap-2">
+            {GENDERS.map((g) => (
+              <label key={g.value} className="cursor-pointer rounded-full border px-4 py-2 text-sm font-medium transition-colors has-checked:border-primary has-checked:bg-primary/10 has-checked:text-primary has-focus-visible:ring-3 has-focus-visible:ring-ring/50">
+                <input type="radio" name="gender" value={g.value} checked={gender === g.value} onChange={() => setGender(g.value)} className="sr-only" />
+                {g.label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        <div className="flex flex-wrap gap-2">
+          <Button disabled={save.isPending}>{save.isPending && <Spinner />} Save</Button>
+          {dob && <Button type="button" variant="ghost" disabled={save.isPending} onClick={() => { setError(null); save.mutate({ birthDate: null }); }}>Remove birthday</Button>}
+        </div>
+      </form>
+
+      {dob && (
+        <div className="mt-6">
+          <p className="mb-2 text-sm font-medium">Who sees your birthday on your profile</p>
+          <div role="radiogroup" aria-label="Birthday on your profile" className="grid gap-2 sm:grid-cols-3">
+            {([
+              ["hidden", "Don't show", "Only you know it"],
+              ["day_month", "Day and month", formatBirthday({ day: dob.day, month: dob.month })],
+              ["full", "Full date", formatBirthday(dob)],
+            ] as const).map(([v, label, hint]) => (
+              <button
+                key={v}
+                type="button"
+                role="radio"
+                aria-checked={current === v}
+                disabled={save.isPending}
+                onClick={() => save.mutate({ birthdayDisplay: v })}
+                className={`rounded-xl border-2 p-3 text-left transition-colors ${current === v ? "border-primary bg-primary/5" : "border-transparent bg-muted/50 hover:border-border"}`}
+              >
+                <span className="block text-sm font-semibold">{label}</span>
+                <span className="block text-xs text-muted-foreground">{hint}</span>
+              </button>
+            ))}
+          </div>
         </div>
       )}
     </Section>

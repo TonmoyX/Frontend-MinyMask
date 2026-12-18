@@ -95,6 +95,9 @@ export function ProfileSidebar({ p, isMe, onTab }: { p: Profile; isMe: boolean; 
           {isMe && !p.work && !p.education && !p.location && !p.hobbies?.length && (
             <li><Link href="/settings" className="block rounded-lg bg-muted py-2 text-center text-sm font-medium hover:bg-accent">Add work, education &amp; hobbies</Link></li>
           )}
+          {isMe && me && (!me.birthDate || !me.gender) && (
+            <li><Link href="/settings#personal" className="block rounded-lg bg-muted py-2 text-center text-sm font-medium hover:bg-accent">Add {me.birthDate ? "gender" : me.gender ? "birthday" : "birthday & gender"}</Link></li>
+          )}
         </ul>
         <button type="button" onClick={() => setAboutOpen(true)} className="mt-4 w-full rounded-lg bg-muted py-2 text-sm font-medium hover:bg-accent">
           See all
