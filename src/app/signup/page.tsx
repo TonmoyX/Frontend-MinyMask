@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { AuthStage } from "@/components/auth/auth-stage";
 import { SignupForm } from "@/components/auth/signup-form";
+import { BrandName } from "@/components/common/bits";
 import { useAuth } from "@/providers/auth-provider";
 import { useSettings } from "@/providers/settings-provider";
 
@@ -21,7 +22,7 @@ export default function SignupPage() {
     <AuthStage action={{ href: "/login", label: "Log in" }}>
       {features.registrationEnabled ? (
         <>
-          <h2 className="text-[26px] leading-tight font-extrabold tracking-tight">Join {site.name}</h2>
+          <h2 className="text-[26px] leading-tight font-extrabold tracking-tight">Join <BrandName name={site.name} /></h2>
           <p className="mt-1.5 mb-5 text-sm leading-relaxed text-muted-foreground">One account. Post as yourself, or put the mask on.</p>
           <SignupForm onSuccess={() => router.push("/")} />
         </>

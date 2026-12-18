@@ -1,13 +1,12 @@
 "use client";
 
-import { Check, Dices } from "lucide-react";
+import { Dices } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Spinner } from "@/components/common/bits";
 import { Button } from "@/components/ui/button";
 import { ApiError, errorMessage, post } from "@/lib/api";
 import type { SelfUser } from "@/lib/types";
-import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
 import { useSettings } from "@/providers/settings-provider";
 import { useOops } from "./auth-stage";
@@ -18,12 +17,6 @@ const CREATURES = ["fox", "owl", "comet", "tiger", "river", "panda", "falcon", "
 const pick = (list: string[]) => list[Math.floor(Math.random() * list.length)];
 /** e.g. "quiet_fox_482": says nothing about who they are. */
 const randomUsername = () => `${pick(MOODS)}_${pick(CREATURES)}_${100 + Math.floor(Math.random() * 900)}`;
-
-const PASSWORD_RULES: [string, (p: string) => boolean][] = [
-  ["8 characters", (p) => p.length >= 8],
-  ["A letter", (p) => /[a-zA-Z]/.test(p)],
-  ["A number", (p) => /[0-9]/.test(p)],
-];
 
 /** Sign-up: name, username, email, password. Birthday and gender are added on the profile later, if they want to. */
 export function SignupForm({ onSuccess }: { onSuccess?: (u: SelfUser) => void }) {
@@ -116,18 +109,8 @@ export function SignupForm({ onSuccess }: { onSuccess?: (u: SelfUser) => void })
       </div>
 
       <div>
-        <FloatingInput label="Password" type="password" autoComplete="new-password" value={f.password} onChange={set("password")} required minLength={8} error={errors.password} />
-        <ul className="mt-2 flex flex-wrap gap-1.5">
-          {PASSWORD_RULES.map(([label, met]) => {
-            const done = met(f.password);
-            return (
-              <li key={label} className={cn("flex items-center gap-1 rounded-full px-2.5 py-1 text-[13px] font-medium transition-colors", done ? "bg-anon/15 text-anon" : "bg-muted text-muted-foreground")}>
-                <Check className={cn("size-3.5 transition-transform duration-300", done ? "scale-100" : "scale-0 -mr-4")} aria-hidden /> {label}
-                <span className="sr-only">{done ? "done" : "needed"}</span>
-              </li>
-            );
-          })}
-        </ul>
+        <FloatingInput label="Password" type="password" autoComplete="new-password" value={f.password} onChange={set("password")} required minLength={6} maxLength={128} error={errors.password} />
+        <p className="mt-1.5 px-1 text-[13px] text-muted-foreground">At least 6 characters. For a strong one, use 10 or more with letters, numbers and symbols.</p>
       </div>
 
       {/* Honeypot — hidden from humans, bots fill it in */}

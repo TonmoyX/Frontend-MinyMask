@@ -256,7 +256,7 @@ export function AuthStage({ children, action }: { children: ReactNode; action?: 
         </div>
 
         <header className={s.top}>
-          <Logo name={site.name} className="text-xl [&_.text-brand]:bg-none [&_.text-brand]:text-white" />
+          <Logo name={site.name} className="-ml-1.5 rounded-2xl bg-[#111118] py-1 pr-3.5 pl-1.5 text-xl" /* the name's gradient needs a dark ground */ />
           {action && (
             <Button asChild size="sm" className="h-10 rounded-full bg-white px-4 text-sm font-semibold hover:bg-white/90">
               <Link href={action.href} style={{ color: "#17133a" }}>{action.label}</Link>

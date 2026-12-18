@@ -49,7 +49,8 @@ function ResetForm() {
         {!token && <FieldError msg="Missing reset token — open the link from your email." />}
         <div className="space-y-1.5">
           <Label htmlFor="pw">New password</Label>
-          <PasswordInput id="pw" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} />
+          <PasswordInput id="pw" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} maxLength={128} />
+          <p className="text-[13px] text-muted-foreground">At least 6 characters. For a strong one, use 10 or more with letters, numbers and symbols.</p>
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="pw2">Confirm password</Label>

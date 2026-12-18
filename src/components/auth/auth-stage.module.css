@@ -65,6 +65,7 @@
 .anon .side { text-align: right; }
 .phrase {
   position: relative;
+  isolation: isolate;
   width: fit-content;
   font-family: var(--font-display), var(--font-dm-sans), sans-serif;
   font-weight: 800;
@@ -77,6 +78,7 @@
 .anon .phrase { margin-left: auto; }
 .swash {
   position: absolute;
+  z-index: -1; /* behind the tail of a "y" */
   top: 96%;
   left: 0;
   width: 100%;

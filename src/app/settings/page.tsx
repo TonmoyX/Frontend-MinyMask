@@ -314,7 +314,8 @@ function SecurityTab({ user }: { user: SelfUser }) {
       <Section title="Change password" desc="Changing your password signs out every other session.">
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); changePw.mutate(); }}>
           <PasswordInput placeholder="Current password" autoComplete="current-password" value={pw.currentPassword} onChange={(e) => setPw({ ...pw, currentPassword: e.target.value })} required />
-          <PasswordInput placeholder="New password (8+ chars, letter + number)" autoComplete="new-password" value={pw.newPassword} onChange={(e) => setPw({ ...pw, newPassword: e.target.value })} required minLength={8} />
+          <PasswordInput placeholder="New password" autoComplete="new-password" value={pw.newPassword} onChange={(e) => setPw({ ...pw, newPassword: e.target.value })} required minLength={6} maxLength={128} />
+          <p className="text-[13px] text-muted-foreground">At least 6 characters. For a strong one, use 10 or more with letters, numbers and symbols.</p>
           <FieldError msg={pwErr} />
           <Button disabled={changePw.isPending}><KeyRound /> Update password</Button>
         </form>

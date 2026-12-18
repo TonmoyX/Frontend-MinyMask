@@ -13,8 +13,13 @@ import type { Role } from "@/lib/types";
  * `hideName` shows the icon alone (navbar); the name stays for screen readers.
  */
 /** `phoneName`: the name shows on phones only (like the app's top bar); bigger screens show just the mark. */
+/** "MinyMask" → "Miny" in the text colour + "Mask" in the neon logo's purple → blue → cyan. */
+export function BrandName({ name }: { name: string }) {
+  const split = /^(.+?)([A-Z][a-z]+)$/.exec(name);
+  return split ? <>{split[1]}<span className="text-brand">{split[2]}</span></> : name;
+}
+
 export function Logo({ name = "MinyMask", className, hideName = false, phoneName = false }: { name?: string; className?: string; hideName?: boolean; phoneName?: boolean }) {
-  const split = /^(.+?)([A-Z][a-z]+)$/.exec(name); // "MinyMask" → "Miny" + "Mask" in the logo's colours
   return (
     <Link href="/" aria-label={`${name} home`} className={cn("group flex items-center gap-2.5 font-heading text-lg font-extrabold", className)}>
       {/* callers resize the mark through this first span */}
@@ -26,8 +31,7 @@ export function Logo({ name = "MinyMask", className, hideName = false, phoneName
         <span className="sr-only">{name}</span>
       ) : (
         <span className={cn(phoneName && "text-[19px] sm:sr-only")}>
-          {split ? split[1] : name}
-          {split && <span className="text-brand">{split[2]}</span>}
+          <BrandName name={name} />
         </span>
       )}
     </Link>
