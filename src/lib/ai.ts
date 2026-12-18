@@ -1,6 +1,7 @@
 "use client";
 
 import { API_URL, ApiError, del, get, patch, post, postStream } from "./api";
+import { authHeaders } from "./session-tokens";
 
 export type AiStatus = {
   enabled: boolean; perDay: number; remaining: number; images: boolean; maxImages: number; voice: boolean; anonCheck: boolean;
@@ -78,7 +79,7 @@ export async function sendAiMessage(input: SendInput, ev: SendEvents, signal?: A
 
 /** Speech → text. The recording is only used for this and isn't kept. */
 export async function transcribeVoice(audio: Blob): Promise<string> {
-  const send = () => fetch(`${API_URL}/api/v1/ai/transcribe`, { method: "POST", credentials: "include", headers: { "Content-Type": audio.type.split(";")[0] || "audio/webm" }, body: audio });
+  const send = () => fetch(`${API_URL}/api/v1/ai/transcribe`, { method: "POST", credentials: "include", headers: { "Content-Type": audio.type.split(";")[0] || "audio/webm", ...authHeaders() }, body: audio });
   let res: Response;
   try {
     res = await send();
@@ -96,7 +97,7 @@ export async function transcribeVoice(audio: Blob): Promise<string> {
 
 /** Saves a picture from a chat to the device. */
 export async function downloadAiPicture(id: string) {
-  const load = () => fetch(`${API_URL}/api/v1/ai/pictures/${id}/download`, { credentials: "include" });
+  const load = () => fetch(`${API_URL}/api/v1/ai/pictures/${id}/download`, { credentials: "include", headers: authHeaders() });
   let res = await load();
   if (res.status === 401) {
     await get("/ai/status").catch(() => {}); // refreshes the session

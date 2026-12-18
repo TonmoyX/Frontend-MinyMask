@@ -21,6 +21,7 @@ export default function CookiesPage() {
         <h2>Stored on your device</h2>
         <ul>
           <li><b>Theme</b> — your light/dark mode choice, kept in your browser&apos;s local storage.</li>
+          <li><b>Sign-in, on some older browsers</b> — a few, such as older versions of Safari, refuse our sign-in cookie. Only there, your session is kept in the browser&apos;s local storage instead, and removed when you log out.</li>
         </ul>
       </section>
       <section>

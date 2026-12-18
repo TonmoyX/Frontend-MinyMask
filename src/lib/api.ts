@@ -1,5 +1,7 @@
 // Typed API client. Auth uses HttpOnly cookies (never readable by JS);
 // expired access tokens are refreshed transparently, once, with single-flight.
+// Browsers that refuse the cookie (older Safari) keep the session themselves: lib/session-tokens.
+import { authHeaders, renewedElsewhere, saveTokens, secondsLeft, sessionTokens, type Tokens } from "./session-tokens";
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000").replace(/\/$/, "");
 
@@ -41,12 +43,23 @@ async function timedFetch(url: string, init: RequestInit = {}, ms = 20_000): Pro
 }
 
 async function doRefresh(): Promise<RefreshResult> {
+  if (renewedElsewhere()) return "ok";
+  const own = sessionTokens();
   try {
-    const r = await timedFetch(`${API_URL}/api/v1/auth/refresh`, { method: "POST", credentials: "include" });
-    if (r.ok) return "ok";
-    // Only our API's own "session over" answer signs out — not a proxy / edge error page that happens to be 401/403
+    const r = await timedFetch(`${API_URL}/api/v1/auth/refresh`, {
+      method: "POST",
+      credentials: "include",
+      ...(own ? { headers: { "Content-Type": "application/json", "X-Client": "mobile" }, body: JSON.stringify({ refreshToken: own.refreshToken }) } : null),
+    });
     const data = await r.json().catch(() => null);
-    return r.status === 401 && data?.error ? "invalid" : "unreachable";
+    if (r.ok) {
+      if (own && data?.tokens) saveTokens(data.tokens);
+      return "ok";
+    }
+    // Only our API's own "session over" answer signs out — not a proxy / edge error page that happens to be 401/403
+    if (r.status !== 401 || !data?.error) return "unreachable";
+    if (own) saveTokens(null);
+    return "invalid";
   } catch {
     return "unreachable";
   }
@@ -65,11 +78,40 @@ async function refreshSession(): Promise<RefreshResult> {
 // Auth endpoints answer 401 for wrong passwords etc. — never try to refresh on those.
 const NO_REFRESH = ["/auth/login", "/auth/refresh", "/auth/logout", "/auth/signup", "/auth/login/mfa"];
 
+const SIGNS_IN = ["/auth/login", "/auth/login/mfa", "/auth/signup"];
+
+/** Just signed in: did this browser keep the cookie? Only if not, hold on to the session here. */
+async function keepSession(tokens: Tokens) {
+  saveTokens(null); // an earlier account's
+  for (let i = 0; i < 2; i++) {
+    try {
+      const r = await timedFetch(`${API_URL}/api/v1/auth/me`, { credentials: "include" }, 10_000);
+      if (r.status === 401) saveTokens(tokens);
+      return;
+    } catch { /* connection dropped: once more */ }
+  }
+}
+
+/** For the live connection: the session this browser keeps itself, renewed if it's about to expire. Null: on the cookie. */
+export async function ownAccessToken(): Promise<string | null> {
+  if (!sessionTokens()) return null;
+  if (secondsLeft() < 60) await refreshSession();
+  return sessionTokens()?.accessToken ?? null;
+}
+
 type Opts = Omit<RequestInit, "body"> & { body?: unknown; retry?: boolean };
 
 export async function api<T = unknown>(path: string, opts: Opts = {}): Promise<T> {
   const { body, retry = true, headers, ...rest } = opts;
   const method = (rest.method ?? "GET").toUpperCase();
+  const signsIn = SIGNS_IN.includes(path);
+  let payload = body;
+  if (path === "/auth/logout") {
+    // Without the cookie the server can't tell which session to end
+    const own = sessionTokens();
+    if (own) payload = { refreshToken: own.refreshToken };
+    saveTokens(null);
+  }
   let res: Response;
   try {
     res = await timedFetch(`${API_URL}/api/v1${path}`, {
@@ -77,10 +119,11 @@ export async function api<T = unknown>(path: string, opts: Opts = {}): Promise<T
     credentials: "include",
     // A Blob (e.g. an ID photo) goes as the raw body with its own type; anything else is JSON.
     headers: {
-      ...(body instanceof Blob ? { "Content-Type": body.type || "application/octet-stream" } : body !== undefined ? { "Content-Type": "application/json" } : {}),
+      ...(payload instanceof Blob ? { "Content-Type": payload.type || "application/octet-stream" } : payload !== undefined ? { "Content-Type": "application/json" } : {}),
+      ...(signsIn ? { "X-Client": "mobile" } : authHeaders()),
       ...headers,
     },
-    body: body instanceof Blob ? body : body !== undefined ? JSON.stringify(body) : undefined,
+    body: payload instanceof Blob ? payload : payload !== undefined ? JSON.stringify(payload) : undefined,
     }, body instanceof Blob ? 120_000 : method === "GET" ? 20_000 : 45_000);
   } catch (e) {
     if (rest.signal?.aborted) throw e; // cancelled by the caller
@@ -113,7 +156,13 @@ export async function api<T = unknown>(path: string, opts: Opts = {}): Promise<T
     );
   }
   if (res.status === 204) return undefined as T;
-  return res.json() as Promise<T>;
+  const data = await res.json();
+  if (signsIn && data?.tokens) {
+    const { tokens, ...answer } = data as { tokens: Tokens };
+    await keepSession(tokens);
+    return answer as T;
+  }
+  return data as T;
 }
 
 export const get = <T>(path: string) => api<T>(path);
@@ -131,7 +180,7 @@ export async function postStream(path: string, body: unknown, signal?: AbortSign
   try {
     res = await fetch(`${API_URL}/api/v1${path}`, {
       method: "POST", credentials: "include", signal,
-      headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
+      headers: { "Content-Type": "application/json", Accept: "text/event-stream", ...authHeaders() },
       body: JSON.stringify(body),
     });
   } catch (e) {
