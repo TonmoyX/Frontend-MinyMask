@@ -1,6 +1,6 @@
 // Facts the first paint needs but the (cached, shared) page HTML can't know. A tiny script in <head> puts them on <html>,
 // so CSS can show the right thing before React loads:
-//   data-device="android" | "ios" | "computer"   → the "Get the Android app" card
+//   data-device="android" | "ios" | "computer"   → the "Get the Android / iPhone app" cards
 //   data-returning                               → signed in here last time: wait for the feed, don't show the log-in page
 const RETURNING_KEY = "ds-returning";
 

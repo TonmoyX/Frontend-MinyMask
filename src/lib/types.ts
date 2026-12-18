@@ -261,6 +261,8 @@ export interface PublicSettings {
   ai?: { enabled: boolean; perDay?: number; images?: boolean; maxImages?: number; voice?: boolean; anonCheck?: boolean; search?: boolean; createImages?: boolean; autoReply?: boolean };
   /** Android app + its install card (admin → Settings → Android app); missing on older APIs. */
   app?: { apkUrl: string | null; installUrl?: string | null; showOnLogin?: boolean; showOnFeed?: boolean; showOnMenu?: boolean; installTitle?: string; installText?: string };
+  /** The same for the iPhone app (admin → Settings → iPhone app); missing on older APIs. */
+  appIos?: { updateUrl: string | null; installUrl: string | null; showOnLogin: boolean; showOnFeed: boolean; showOnMenu: boolean; installTitle: string; installText: string };
 }
 
 // ── Direct messages ──
