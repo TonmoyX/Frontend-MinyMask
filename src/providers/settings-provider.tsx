@@ -22,6 +22,7 @@ export const FALLBACK_SETTINGS: PublicSettings = {
     mediaUploadsEnabled: true,
     messagingEnabled: true,
     videoUploadsEnabled: true,
+    voicePostsEnabled: false, // shown only once the server says it's on
     requireEmailVerification: false,
     maintenanceMode: false,
     maintenanceMessage: "",

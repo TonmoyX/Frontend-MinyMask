@@ -12,7 +12,7 @@ export function SharedPostPreview({ post, link = false }: { post: Post; link?: b
   const anon = post.visibility === "anonymous" || !post.author;
   // edge-to-edge
   const media = post.media.length > 0 && (
-    <div className="[&>*]:mt-0 [&>*]:rounded-none [&>*]:border-0"><MediaGrid media={post.media} /></div>
+    <div className={cn(post.media.some((m) => m.type !== "audio") && "[&>.grid]:mt-0 [&>.grid]:rounded-none [&>.grid]:border-0")}><MediaGrid media={post.media} /></div>
   );
   const text = (
     <>

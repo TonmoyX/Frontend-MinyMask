@@ -263,7 +263,7 @@ function put(t: Target, body: Blob, onProgress?: (loaded: number) => void) {
  * Optimise on this device, then upload directly to storage: presign → PUT (Cloudflare R2 or local) → confirm.
  * Progress: video encoding counts as the first 40%, the upload as the rest.
  */
-export async function uploadMedia(input: File, purpose: Purpose = "post", onProgress?: (pct: number) => void): Promise<UploadedMedia> {
+export async function uploadMedia(input: File, purpose: Purpose = "post", onProgress?: (pct: number) => void, meta?: { dur?: number }): Promise<UploadedMedia> {
   // MediaRecorder types look like "audio/webm;codecs=opus" — the server wants the bare type
   const bare = input.type.split(";")[0];
   const raw = bare === input.type ? input : new File([input], input.name, { type: bare });
@@ -272,7 +272,7 @@ export async function uploadMedia(input: File, purpose: Purpose = "post", onProg
   const encodeShare = isVideo ? 40 : 0;
   const prepared = bare.startsWith("image/") ? await prepareImage(raw, purpose)
     : isVideo ? await prepareVideo(raw, purpose, (p) => onProgress?.(Math.round(p * encodeShare)))
-    : { file: raw, variants: [] } as Prepared;
+    : { file: raw, variants: [], meta } as Prepared; // voice notes: the recorder knows the length
   const { file } = prepared;
 
   const p = await post<Presign>("/media/presign", {

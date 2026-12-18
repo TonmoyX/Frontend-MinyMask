@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, ChevronDown, ImagePlus, Lock, UserRound, UserRoundPlus, VenetianMask, X } from "lucide-react";
+import { Check, ChevronDown, ImagePlus, Lock, Mic, UserRound, UserRoundPlus, VenetianMask, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -15,6 +15,7 @@ import type { FeedPage, Post, PostTag, SharePolicy, Visibility } from "@/lib/typ
 import { TaggedLine, TagPicker } from "./tag-picker";
 import { SharePolicyPicker } from "./share-policy";
 import { AnonCheck } from "./anon-check";
+import { usePostVoice, VoiceDraft } from "./voice-post";
 import { pickedFileError, uploadMedia, type UploadedMedia } from "@/lib/upload";
 import { cn, toMinor } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
@@ -48,7 +49,12 @@ export function PostComposer({ defaultMode = "identity", community, onPosted, ba
   const textRef = useRef<HTMLTextAreaElement>(null);
   const [innerOpen, setInnerOpen] = useState(false);
   const open = openProp ?? innerOpen;
-  const setOpen = (o: boolean) => { setInnerOpen(o); onOpenChange?.(o); };
+  const voice = usePostVoice();
+  const setOpen = (o: boolean) => {
+    if (!o && voice.recording) { toast("Finish or delete your recording first"); return; }
+    setInnerOpen(o);
+    onOpenChange?.(o);
+  };
   const [content, setContent] = useState("");
   const [mode, setMode] = useState<Visibility>(defaultMode);
   const [sharePolicy, setSharePolicy] = useState<SharePolicy>("everyone");
@@ -93,15 +99,17 @@ export function PostComposer({ defaultMode = "identity", community, onPosted, ba
   }, [open]);
 
   const create = useMutation({
-    mutationFn: () =>
-      post<{ post: Post }>(anon ? "/posts/anonymous" : "/posts", {
+    mutationFn: async () => {
+      const voiceId = await voice.upload();
+      return post<{ post: Post }>(anon ? "/posts/anonymous" : "/posts", {
         content,
-        mediaIds: files.map((f) => f.media!.id),
+        mediaIds: [...(voiceId ? [voiceId] : []), ...files.map((f) => f.media!.id)],
         sharePolicy: effectivePolicy,
         ...(effectiveTags.length ? { tagIds: effectiveTags.map((t) => t.id) } : {}),
         ...(community ? { communityId: community.id } : {}),
         ...(effectiveAccess !== "public" ? { access: effectiveAccess, ...(effectiveAccess === "paid" ? { priceMinor } : {}) } : {}),
-      }),
+      });
+    },
     onSuccess: ({ post: p }) => {
       if (community) {
         // Community posts live in the community, never in the main feed
@@ -110,6 +118,7 @@ export function PostComposer({ defaultMode = "identity", community, onPosted, ba
         setContent("");
         files.forEach((f) => URL.revokeObjectURL(f.preview));
         setFiles([]);
+        voice.clear();
         setOpen(false);
         toast.success(p.isPending ? "Sent to the moderators for approval" : p.visibility === "anonymous" ? "Posted anonymously 🎭" : "Posted!");
         return;
@@ -127,6 +136,7 @@ export function PostComposer({ defaultMode = "identity", community, onPosted, ba
       setContent("");
       files.forEach((f) => URL.revokeObjectURL(f.preview));
       setFiles([]);
+      voice.clear();
       setAccess("public");
       setTags([]);
       setTagging(false);
@@ -145,10 +155,13 @@ export function PostComposer({ defaultMode = "identity", community, onPosted, ba
     );
   }
 
+  const canVoice = features.mediaUploadsEnabled && !!features.voicePostsEnabled;
+  const hasVoice = voice.recording || !!voice.draft;
+  const attached = files.length + (hasVoice ? 1 : 0);
   const addFiles = (list: FileList | null) => {
     if (!list?.length) return;
     setOpen(true);
-    const room = limits.maxMediaPerPost - files.length;
+    const room = limits.maxMediaPerPost - attached;
     const picked = Array.from(list).slice(0, room);
     if (list.length > room) toast.warning(`Max ${limits.maxMediaPerPost} attachments`);
     for (const file of picked) {
@@ -169,10 +182,10 @@ export function PostComposer({ defaultMode = "identity", community, onPosted, ba
 
   const uploading = files.some((f) => !f.media);
   const over = content.length > limits.maxPostLength;
-  const canSubmit = !!(content.trim() || files.length) && !uploading && !over && !create.isPending && !blockedReason
+  const canSubmit = !!(content.trim() || files.length || voice.draft) && !voice.recording && !uploading && !over && !create.isPending && !blockedReason
     && (effectiveAccess !== "paid" || (Number.isFinite(priceMinor) && priceMinor >= 100));
   const first = user.displayName.split(" ")[0];
-  const hasDraft = content.trim().length > 0 || files.length > 0;
+  const hasDraft = content.trim().length > 0 || attached > 0;
   const pickMedia = () => fileRef.current?.click();
 
   return (
@@ -187,7 +200,7 @@ export function PostComposer({ defaultMode = "identity", community, onPosted, ba
           onClick={() => setOpen(true)}
           className="h-10 min-w-0 flex-1 truncate rounded-full bg-muted px-4 text-left text-[15px] text-muted-foreground transition-colors hover:bg-accent"
         >
-          {blockedReason ? blockedReason : hasDraft ? <span className="text-foreground">{content.trim() || `${files.length} attachment${files.length > 1 ? "s" : ""}`}</span> : community ? `Write something in ${community.name}…` : `What's on your mind, ${first}?`}
+          {blockedReason ? blockedReason : hasDraft ? <span className="text-foreground">{content.trim() || (files.length ? `${attached} attachment${attached > 1 ? "s" : ""}` : "🎤 Voice note")}</span> : community ? `Write something in ${community.name}…` : `What's on your mind, ${first}?`}
         </button>
         {features.mediaUploadsEnabled && (
           <button type="button" onClick={pickMedia} className="grid size-10 shrink-0 place-items-center rounded-full text-anon hover:bg-accent" aria-label="Add photo or video">
@@ -289,10 +302,10 @@ export function PostComposer({ defaultMode = "identity", community, onPosted, ba
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder={anon ? "Say what you really think. Other users won't know it's you." : `What's on your mind, ${first}?`}
-              rows={files.length ? 3 : 5}
+              rows={attached ? 3 : 5}
               className={cn(
                 "mt-3 w-full resize-none bg-transparent leading-snug outline-none placeholder:text-muted-foreground",
-                !files.length && content.length < 90 ? "text-2xl" : "text-[16px]",
+                !attached && content.length < 90 ? "text-2xl" : "text-[16px]",
               )}
               onKeyDown={(e) => {
                 // Enter posts · Shift+Enter adds a new line (IME composition is respected)
@@ -303,6 +316,8 @@ export function PostComposer({ defaultMode = "identity", community, onPosted, ba
               }}
               enterKeyHint="send"
             />
+
+            <VoiceDraft voice={voice} anon={anon} className="mb-3" />
 
             {files.length > 0 && (
               <div className={cn("mb-3 grid gap-1.5 overflow-hidden rounded-xl border p-1.5", files.length > 1 ? "grid-cols-2" : "grid-cols-1")}>
@@ -370,11 +385,23 @@ export function PostComposer({ defaultMode = "identity", community, onPosted, ba
                     <UserRoundPlus className="size-6" />
                   </button>
                 )}
+                {canVoice && (
+                  <button
+                    type="button"
+                    onClick={() => void voice.start()}
+                    disabled={hasVoice || attached >= limits.maxMediaPerPost || create.isPending}
+                    className="grid size-9 place-items-center rounded-full text-primary hover:bg-accent disabled:opacity-40"
+                    aria-label="Record a voice note"
+                    title={hasVoice ? "One voice note per post" : "Voice note"}
+                  >
+                    <Mic className="size-6" />
+                  </button>
+                )}
                 {features.mediaUploadsEnabled && (
                   <button
                     type="button"
                     onClick={pickMedia}
-                    disabled={files.length >= limits.maxMediaPerPost}
+                    disabled={attached >= limits.maxMediaPerPost}
                     className="grid size-9 place-items-center rounded-full text-anon hover:bg-accent disabled:opacity-40"
                     aria-label="Add photo or video"
                     title="Photo / video"

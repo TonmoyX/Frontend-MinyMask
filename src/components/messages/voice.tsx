@@ -29,16 +29,18 @@ export function useVoiceRecorder() {
   const audioCtx = useRef<AudioContext | null>(null);
   const resolveStop = useRef<((r: { blob: Blob; duration: number; mime: string } | null) => void) | null>(null);
   const cancelled = useRef(false);
+  /** Stopped by the time limit: kept here until the person sends or deletes it. */
+  const finished = useRef<{ blob: Blob; duration: number; mime: string } | null>(null);
 
-  const cleanup = useCallback(() => {
+  const release = useCallback(() => {
     cancelAnimationFrame(raf.current);
     if (tick.current) clearInterval(tick.current);
     stream.current?.getTracks().forEach((t) => t.stop());
     audioCtx.current?.close().catch(() => {});
     stream.current = null;
     audioCtx.current = null;
-    setRecording(false);
   }, []);
+  const cleanup = useCallback(() => { release(); setRecording(false); }, [release]);
 
   const start = useCallback(async () => {
     const mime = pickMime();
@@ -49,13 +51,16 @@ export function useVoiceRecorder() {
     const r = new MediaRecorder(s, mime ? { mimeType: mime, audioBitsPerSecond: 32_000 } : { audioBitsPerSecond: 32_000 });
     chunks.current = [];
     cancelled.current = false;
+    finished.current = null;
     r.ondataavailable = (e) => e.data.size && chunks.current.push(e.data);
     r.onstop = () => {
       const duration = (Date.now() - started.current) / 1000;
       const type = (r.mimeType || mime || "audio/webm").split(";")[0];
       const blob = new Blob(chunks.current, { type });
+      const result = cancelled.current || duration < 0.5 ? null : { blob, duration, mime: type };
+      if (result && !resolveStop.current) { finished.current = result; release(); return; } // hit the time limit
       cleanup();
-      resolveStop.current?.(cancelled.current || duration < 0.5 ? null : { blob, duration, mime: type });
+      resolveStop.current?.(result);
       resolveStop.current = null;
     };
     // Live level meter
@@ -89,12 +94,18 @@ export function useVoiceRecorder() {
       setSeconds(sec);
       if (sec >= MAX_SECONDS) rec.current?.stop();
     }, 200);
-  }, [cleanup]);
+  }, [cleanup, release]);
 
   /** Stop and get the recording (null if cancelled or too short). */
   const stop = useCallback(
     () =>
       new Promise<{ blob: Blob; duration: number; mime: string } | null>((resolve) => {
+        if (finished.current) {
+          const r = finished.current;
+          finished.current = null;
+          setRecording(false);
+          return resolve(r);
+        }
         if (!rec.current || rec.current.state === "inactive") return resolve(null);
         resolveStop.current = resolve;
         rec.current.stop();
@@ -104,6 +115,7 @@ export function useVoiceRecorder() {
 
   const cancel = useCallback(() => {
     cancelled.current = true;
+    finished.current = null;
     if (rec.current && rec.current.state !== "inactive") rec.current.stop();
     else cleanup();
   }, [cleanup]);
@@ -124,13 +136,17 @@ function bars(seed: string, n = 36) {
 }
 
 /** Telegram-style voice message: ▶ + waveform + time + speed. */
-export function VoicePlayer({ url, duration, seed, mine }: { url: string; duration?: number; seed: string; mine: boolean }) {
+export function VoicePlayer({ url, duration, seed, mine, wide = false }: {
+  url: string; duration?: number; seed: string; mine: boolean;
+  /** Posts: fills the card, and loads the sound only when played. */
+  wide?: boolean;
+}) {
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [pos, setPos] = useState(0);
   const [len, setLen] = useState(duration ?? 0);
   const [rate, setRate] = useState(1);
-  const wave = bars(seed);
+  const wave = bars(seed, wide ? 48 : 36);
   const progress = len ? Math.min(1, pos / len) : 0;
 
   const toggle = () => {
@@ -144,12 +160,12 @@ export function VoicePlayer({ url, duration, seed, mine }: { url: string; durati
   };
 
   return (
-    <div className="flex w-[240px] max-w-full items-center gap-2.5 py-0.5">
+    <div className={cn("flex max-w-full items-center gap-2.5 py-0.5", wide ? "w-full min-w-0" : "w-[240px]")}>
       <audio
         ref={audio}
         data-voice
         src={url}
-        preload="metadata"
+        preload={wide ? "none" : "metadata"}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onEnded={() => { setPlaying(false); setPos(0); }}
@@ -165,7 +181,7 @@ export function VoicePlayer({ url, duration, seed, mine }: { url: string; durati
       </button>
       <div className="min-w-0 flex-1">
         <div
-          className="flex h-7 cursor-pointer items-center gap-[2px]"
+          className={cn("flex h-7 cursor-pointer items-center", wide ? "justify-between gap-px" : "gap-[2px]")}
           onClick={(e) => {
             const a = audio.current;
             if (!a || !len) return;
@@ -183,7 +199,8 @@ export function VoicePlayer({ url, duration, seed, mine }: { url: string; durati
             <span
               key={i}
               className={cn(
-                "w-[3px] shrink-0 rounded-full transition-colors",
+                "rounded-full transition-colors",
+                wide ? "w-[3px] min-w-0" : "w-[3px] shrink-0",
                 i / wave.length < progress ? (mine ? "bg-white" : "bg-primary") : mine ? "bg-white/40" : "bg-primary/30",
               )}
               style={{ height: `${Math.round(h * 100)}%` }}

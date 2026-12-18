@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { ImagePlus, UserRoundPlus, VenetianMask, X } from "lucide-react";
+import { ImagePlus, Mic, UserRoundPlus, VenetianMask, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { Spinner } from "@/components/common/bits";
@@ -14,6 +14,7 @@ import { pickedFileError, uploadMedia } from "@/lib/upload";
 import { cn } from "@/lib/utils";
 import { useSettings } from "@/providers/settings-provider";
 import { TaggedLine, TagPicker } from "./tag-picker";
+import { PostVoice, usePostVoice, VoiceDraft } from "./voice-post";
 
 /** A photo/video in the editor: already on the post, or a new upload (in progress until `media` is set). */
 interface EditItem {
@@ -53,25 +54,33 @@ export function EditPostDialog({
   const canEditMedia = features.mediaUploadsEnabled && !post.isShare && (post.postType ?? "regular") === "regular";
   const sameTags = (a: PostTag[], b: PostTag[]) => a.length === b.length && a.every((t) => b.some((x) => x.id === t.id));
   const tagsChanged = canTag && !sameTags(tags, post.tags ?? []);
+  // A voice note: the one already on the post, or a new recording (one per post)
+  const voice = usePostVoice();
+  const kept = items.find((it) => it.type === "audio");
+  const visual = items.filter((it) => it.type !== "audio");
+  const hasVoice = !!kept || voice.recording || !!voice.draft;
+  const canVoice = canEditMedia && !!features.voicePostsEnabled;
+  const attached = items.length + (voice.recording || voice.draft ? 1 : 0);
   const original = post.media.map((m) => m.id);
-  const mediaChanged = items.length !== original.length || items.some((it, i) => it.id !== original[i]);
+  const mediaChanged = !!voice.draft || items.length !== original.length || items.some((it, i) => it.id !== original[i]);
   const uploading = items.some((it) => it.isNew && !it.id);
-  const canBeEmpty = items.length > 0 || !!post.isShare;
+  const canBeEmpty = attached > 0 || !!post.isShare;
   const over = text.length > limits.maxPostLength;
   const textChanged = text.trim() !== post.content.trim();
   const unchanged = !textChanged && !tagsChanged && !mediaChanged;
-  const canSave = !unchanged && !over && !uploading && (canBeEmpty || !!text.trim());
+  const canSave = !unchanged && !voice.recording && !over && !uploading && (canBeEmpty || !!text.trim());
 
   const reset = () => {
     setText(post.content);
     setItems(fromPost(post));
+    voice.clear();
     setTags(post.tags ?? []);
     setTagging(false);
   };
 
   const addFiles = (list: FileList | null) => {
     if (!list?.length) return;
-    const room = limits.maxMediaPerPost - items.length;
+    const room = limits.maxMediaPerPost - attached;
     const picked = Array.from(list).slice(0, Math.max(room, 0));
     if (list.length > room) toast.warning(`Max ${limits.maxMediaPerPost} attachments`);
     for (const file of picked) {
@@ -96,14 +105,17 @@ export function EditPostDialog({
   };
 
   const save = useMutation({
-    mutationFn: () =>
-      patch<{ post: Post }>(`/posts/${post.id}`, {
+    mutationFn: async () => {
+      const voiceId = await voice.upload();
+      return patch<{ post: Post }>(`/posts/${post.id}`, {
         ...(textChanged ? { content: text } : {}),
         ...(tagsChanged ? { tagIds: tags.map((t) => t.id) } : {}),
-        ...(mediaChanged ? { mediaIds: items.map((it) => it.id).filter((id): id is string => !!id) } : {}),
-      }),
+        ...(mediaChanged ? { mediaIds: [voiceId, ...items.map((it) => it.id)].filter((id): id is string => !!id) } : {}),
+      });
+    },
     onSuccess: (r) => {
       items.filter((it) => it.isNew).forEach((it) => URL.revokeObjectURL(it.url));
+      voice.clear();
       onSaved(r.post);
       toast.success("Post updated");
       onOpenChange(false);
@@ -115,6 +127,7 @@ export function EditPostDialog({
     <Dialog
       open={open}
       onOpenChange={(o) => {
+        if (!o && voice.recording) { toast("Finish or delete your recording first"); return; }
         if (o) reset(); // start from the latest post each time
         else items.filter((it) => it.isNew).forEach((it) => URL.revokeObjectURL(it.url));
         onOpenChange(o);
@@ -146,11 +159,23 @@ export function EditPostDialog({
           }}
         />
 
+        {kept && (
+          <div className="flex items-center gap-2">
+            <PostVoice media={post.media.find((m) => m.id === kept.id) ?? { url: kept.url, type: "audio" }} className="min-w-0 flex-1" />
+            {canEditMedia && (
+              <button type="button" onClick={() => removeItem(kept)} className="grid size-8 shrink-0 place-items-center rounded-full border bg-card hover:bg-accent" aria-label="Remove voice note" title="Remove voice note">
+                <X className="size-4" />
+              </button>
+            )}
+          </div>
+        )}
+        <VoiceDraft voice={voice} anon={anon} />
+
         {/* Photos & videos: remove with ✕, add more with the button below */}
-        {items.length > 0 && (
-          <div className={cn("grid gap-1.5 overflow-hidden rounded-xl border p-1.5", items.length > 1 ? "grid-cols-2" : "grid-cols-1")}>
-            {items.map((it) => (
-              <div key={it.key} className={cn("relative overflow-hidden rounded-lg bg-muted", items.length > 1 ? "aspect-square" : "max-h-72")}>
+        {visual.length > 0 && (
+          <div className={cn("grid gap-1.5 overflow-hidden rounded-xl border p-1.5", visual.length > 1 ? "grid-cols-2" : "grid-cols-1")}>
+            {visual.map((it) => (
+              <div key={it.key} className={cn("relative overflow-hidden rounded-lg bg-muted", visual.length > 1 ? "aspect-square" : "max-h-72")}>
                 {it.type === "video" ? (
                   <video src={it.url} className="size-full max-h-72 object-cover" muted playsInline />
                 ) : (
@@ -184,10 +209,21 @@ export function EditPostDialog({
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                disabled={items.length >= limits.maxMediaPerPost}
+                disabled={attached >= limits.maxMediaPerPost}
                 className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-sm font-medium text-anon hover:bg-anon/10 disabled:opacity-40"
               >
                 <ImagePlus className="size-4" /> {features.videoUploadsEnabled ? "Photo / video" : "Photo"}
+              </button>
+            )}
+            {canVoice && (
+              <button
+                type="button"
+                onClick={() => void voice.start()}
+                disabled={hasVoice || attached >= limits.maxMediaPerPost}
+                title={hasVoice ? "One voice note per post" : undefined}
+                className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-sm font-medium text-primary hover:bg-primary/10 disabled:opacity-40"
+              >
+                <Mic className="size-4" /> Voice
               </button>
             )}
             {canTag && (
@@ -217,7 +253,7 @@ export function EditPostDialog({
         )}
 
         <DialogFooter>
-          <Button variant="ghost" onClick={() => onOpenChange(false)}>
+          <Button variant="ghost" onClick={() => { voice.rec.cancel(); onOpenChange(false); }}>
             Cancel
           </Button>
           <Button onClick={() => save.mutate()} disabled={save.isPending || !canSave}>

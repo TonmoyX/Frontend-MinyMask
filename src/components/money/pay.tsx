@@ -200,7 +200,7 @@ export function LockedPostPanel({ postId, access, priceMinor, mediaCount, author
       <Lock className="mx-auto mb-1.5 size-6 text-muted-foreground" />
       <p className="text-sm font-semibold">{access === "paid" ? "Paid post" : "Members only"}</p>
       <p className="mb-3 text-xs text-muted-foreground">
-        {mediaCount > 0 ? `${mediaCount} photo${mediaCount > 1 ? "s/videos" : "/video"} and the full text ` : "The full post "}
+        {mediaCount > 0 ? `${mediaCount} attachment${mediaCount > 1 ? "s" : ""} and the full text ` : "The full post "}
         {access === "paid" ? "unlock after a one-time payment, or with a membership." : `are for ${authorName}'s members.`}
       </p>
       <div className="flex flex-wrap justify-center gap-2">

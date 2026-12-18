@@ -5,6 +5,7 @@ import { MEDIA_MAX_H, VideoPlayer } from "@/components/common/video-player";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import type { Media } from "@/lib/types";
+import { PostVoice } from "./voice-post";
 
 /** A photo in a 2–4 grid: fills its tile. */
 function TileImage({ src, onOpen }: { src: string; onOpen: () => void }) {
@@ -69,13 +70,19 @@ function SingleImage({ media, alt = "", onOpen }: { media: Media; alt?: string; 
  *  bleed → full card width with no rounded corners/border (feed & post page)
  *  default → inset, rounded (embedded previews)
  */
-export function MediaGrid({ media, bleed = false, alt }: { media: Media[]; bleed?: boolean; alt?: string }) {
+export function MediaGrid({ media: all, bleed = false, alt }: { media: Media[]; bleed?: boolean; alt?: string }) {
   const [open, setOpen] = useState<Media | null>(null);
-  if (!media.length) return null;
+  if (!all.length) return null;
+  // A voice note sits above the photos and videos, never in their grid
+  const voices = all.filter((m) => m.type === "audio");
+  const media = all.filter((m) => m.type !== "audio");
+  const notes = voices.map((m) => <PostVoice key={m.url} media={m} className={cn(bleed ? "mx-4" : "m-3", bleed && media.length > 0 && "mb-3")} />);
+  if (!media.length) return <>{notes}</>;
   const n = media.length;
   const shown = media.slice(0, 4);
   return (
     <>
+      {notes}
       <div className={cn("grid gap-0.5 overflow-hidden", n === 1 ? "grid-cols-1" : "grid-cols-2", bleed ? "border-y border-black/[0.04] dark:border-white/[0.04]" : "mt-3 rounded-xl border")}>
         {shown.map((m, i) => (
           <div

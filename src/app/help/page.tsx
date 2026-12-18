@@ -9,6 +9,7 @@ export const metadata: Metadata = {
 
 const FAQ: [string, string][] = [
   ["How do I post anonymously?", "Open the composer (“What's on your mind?”), tap the Identity ▾ selector under your name, and choose Anonymous. New accounts can post anonymously after a short waiting period."],
+  ["Can I post my voice?", "Yes, when voice posts are turned on. Open the composer, tap the microphone, record up to 5 minutes, listen to it, then post it as yourself or anonymously. Anonymous hides your name but not your voice: people who know you may recognise it."],
   ["How do I comment anonymously?", "Under any post, tap your name next to “Commenting as” in the comment box and choose Anonymous. Replies work the same way, and only you are notified when someone answers. Communities can turn this off."],
   ["Can anyone find out who wrote my anonymous post or comment?", "Other users and moderators can't. Administrators can during an investigation (two-factor authentication and a written reason required, and every lookup is permanently logged). See the Privacy Policy for details."],
   ["Can staff read my messages?", "Moderators can't. Administrators can read an account's messages — including ones deleted or edited in the last 90 days — during a logged investigation. See the Privacy Policy."],

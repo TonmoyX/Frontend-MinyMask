@@ -91,7 +91,7 @@ export default async function PostOgImage({ params }: { params: Promise<{ id: st
   return new ImageResponse(
     <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 64, background: accent, color: "white" }}>
       <OgLogo name={site} dark={false} />
-      <div style={{ fontSize: text.length > 120 ? 48 : 62, fontWeight: 800, lineHeight: 1.2, display: "flex" }}>“{clip(text || `${who} shared a post`, 170)}”</div>
+      <div style={{ fontSize: text.length > 120 ? 48 : 62, fontWeight: 800, lineHeight: 1.2, display: "flex" }}>“{clip(text || `${who} shared a ${src.media.some((m) => m.type === "audio") ? "voice post" : "post"}`, 170)}”</div>
       <div style={{ display: "flex", padding: "22px 28px", borderRadius: 28, background: "rgba(0,0,0,0.28)" }}>{author}</div>
     </div>,
     size,
