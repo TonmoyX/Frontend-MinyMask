@@ -66,7 +66,8 @@ export default function PrivacyPage() {
         <h2>Phone notifications</h2>
         <ul>
           <li>The Android app gets its notifications through Expo and Google&apos;s Firebase Cloud Messaging. For that, we and they keep a token that identifies the app on your phone. We delete ours when you log out.</li>
-          <li>For messages, likes and comments we only send a signal that something is waiting, and which chat it&apos;s in. The app then gets the text from our own server, so the content never passes through Google or Expo.</li>
+          <li>For messages, likes and comments we only send a signal that something is waiting, and which chat it&apos;s in. The app then gets the text from our own server, so on Android the content never passes through Google or Expo.</li>
+          <li>The iPhone app gets its notifications through Expo and Apple&apos;s push service, with the same kind of token. An iPhone shows them without opening the app, so there the sender&apos;s name and the start of the message do pass through Expo and Apple. Turn off <b>Message preview</b> in Chat settings and they only say &quot;New message&quot;.</li>
           <li>So that your phone can ring at once, a call also carries the caller&apos;s name and photo, or the group&apos;s name.</li>
         </ul>
       </section>

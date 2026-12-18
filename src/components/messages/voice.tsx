@@ -9,7 +9,9 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
 
 function pickMime() {
   if (typeof MediaRecorder === "undefined") return null;
-  for (const t of ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"]) {
+  // AAC first: the only one iPhones play (the app, and older Safari). Chrome can record it; with a bare "audio/mp4" it
+  // would put Opus inside, so the codec is named.
+  for (const t of ["audio/mp4;codecs=mp4a.40.2", "audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"]) {
     if (MediaRecorder.isTypeSupported(t)) return t;
   }
   return "";
