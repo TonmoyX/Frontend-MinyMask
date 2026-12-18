@@ -9,7 +9,7 @@ const box =
   "focus:border-primary focus:ring-2 focus:ring-primary/25 aria-invalid:border-destructive aria-invalid:ring-destructive/20";
 const label =
   "pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-[15px] text-muted-foreground transition-all duration-150 " +
-  "peer-focus:top-4 peer-focus:text-xs peer-[:not(:placeholder-shown)]:top-4 peer-[:not(:placeholder-shown)]:text-xs";
+  "peer-focus:top-4 peer-focus:text-xs peer-[:not(:placeholder-shown)]:top-4 peer-[:not(:placeholder-shown)]:text-xs peer-autofill:top-4 peer-autofill:text-xs";
 
 type InputProps = Omit<ComponentProps<"input">, "placeholder"> & { label: string; error?: string | null; inputClassName?: string };
 

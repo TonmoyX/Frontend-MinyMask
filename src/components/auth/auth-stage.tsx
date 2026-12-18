@@ -91,15 +91,19 @@ function Face() {
 }
 
 /** The same person, with and without a name: the two halves of one card, which move on together. */
+/** Both posts of a pair (two short lines, so no post leaves an empty one), then loves, comments and shares of each. */
 const POSTS = [
-  ["First week at the new job. Loving it!", "Honestly? I cried in the office bathroom today.", "1K", "5K"],
-  ["Best weekend with my friends!", "I felt alone in that whole crowd.", "3K", "9K"],
-  ["Yes, I'm totally fine, thanks!", "I'm not fine. It helps to say it here.", "2K", "12K"],
+  [["First week at work,", "loving it!"], ["I cried in the", "office today."], ["1M", "12K", "3K"], ["5M", "48K", "9K"]],
+  [["Best weekend", "with my friends!"], ["I felt alone in", "that crowd."], ["3M", "30K", "8K"], ["9M", "95K", "7K"]],
+  [["I'm totally fine,", "thanks!"], ["I'm not fine.", "I say it here."], ["2M", "24K", "5K"], ["8M", "60K", "9K"]],
 ] as const;
 
 function Sample({ anon, turn }: { anon?: boolean; turn: number }) {
-  const [likes, setLikes] = useState(0);
+  const [taps, setTaps] = useState<number[]>(POSTS.map(() => 0)); // per post
   const post = turn % POSTS.length;
+  const likes = taps[post];
+  const [loves, comments, shares] = POSTS[post][anon ? 3 : 2];
+  const [line1, line2] = POSTS[post][anon ? 1 : 0];
   return (
     <div className={s.sample} aria-hidden>
       <div className="flex items-center gap-[0.6em]">
@@ -111,17 +115,17 @@ function Sample({ anon, turn }: { anon?: boolean; turn: number }) {
           <span className="block truncate text-[max(0.765em,10.5px)] opacity-60">{anon ? "No name, no profile" : "@somaya___19"}</span>
         </span>
       </div>
-      <p key={turn} className={s.words}>{POSTS[post][anon ? 1 : 0]}</p>
+      <p key={turn} className={s.words}>{line1}<br className="lg:hidden" /> {line2}</p>
       <div className={s.actions}>
-        <button type="button" tabIndex={-1} className={s.like} onClick={() => setLikes((n) => n + 1)}>
-          <Heart key={`${turn}-${likes}`} className={cn("size-[1.15em] fill-current", likes === 0 && s.pop)} />
-          {POSTS[post][anon ? 3 : 2]}
+        <button type="button" tabIndex={-1} className={s.like} onClick={() => setTaps((t) => t.map((n, i) => (i === post ? n + 1 : n)))}>
+          <Heart className="size-[1.15em] fill-current" />
+          {loves}{likes > 0 && <small>+{likes}</small>}
           {likes > 0 && [-26, -9, 8, 24].map((x, n) => (
-            <Heart key={`${likes}-${x}`} className={cn(s.spark, "size-4 fill-current")} style={{ "--x": x, "--wait": `${n * 60}ms` } as CSSProperties} />
+            <Heart key={`${post}-${likes}-${x}`} className={cn(s.spark, "size-4 fill-current")} style={{ "--x": x, "--wait": `${n * 60}ms` } as CSSProperties} />
           ))}
         </button>
-        <MessageCircle />
-        <Send />
+        <span className={s.stat}><MessageCircle />{comments}</span>
+        <span className={s.stat}><Send />{shares}</span>
       </div>
     </div>
   );
